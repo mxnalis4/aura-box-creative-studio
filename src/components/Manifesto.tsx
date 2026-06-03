@@ -1,4 +1,4 @@
-import lineup from "@/assets/aura-lineup.jpg.asset.json";
+
 
 export function Manifesto() {
   return (
@@ -32,16 +32,6 @@ export function Manifesto() {
         </div>
       </div>
 
-      <div className="mt-24 mx-auto max-w-[1600px] px-6 md:px-12">
-        <div className="aspect-[16/5] overflow-hidden bg-white">
-          <img
-            src={lineup.url}
-            alt="Coleção Aura Box — Spicy, Peace, Gym, Zen"
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        </div>
-      </div>
     </section>
   );
 }
