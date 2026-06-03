@@ -9,8 +9,9 @@ export function CTA() {
           A chave está
           <span className="italic block">com você.</span>
         </h2>
-        <p className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70">
-          Descubra qual Aura Box conversa com a pessoa que você quer surpreender.
+        <p className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70 whitespace-pre-line">
+          Porque algumas pessoas merecem {"\n"}
+          mais do que um presente comum.
         </p>
         <a
           href="#boxes"

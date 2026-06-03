@@ -1,4 +1,4 @@
-import heroBox from "@/assets/hero-box.jpg";
+import heroBox from "@/assets/hero-box-new.jpg";
 import { KeyIcon } from "./AuraMark";
 
 export function Hero() {
@@ -15,8 +15,9 @@ export function Hero() {
             <span className="italic font-light"> Forma </span>
             de Presentear.
           </h1>
-          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center">
-            Criada para impressionar. Pensada nos detalhes. Feita para conectar.
+          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center whitespace-pre-line">
+            Criada para impressionar. Pensada nos detalhes. {"\n"}
+            Feita para conectar.
           </p>
           <div className="mt-10 flex items-center gap-6">
             <a
@@ -46,8 +47,8 @@ export function Hero() {
             />
           </div>
           <div className="mt-4 flex justify-between text-[10px] tracking-editorial uppercase text-[color:var(--stone)]">
-            <span>N° 01 / Coleção</span>
-            <span>São Paulo — BR</span>
+            <span>{"\n"}</span>
+            <span>BRASÍLIA — BR</span>
           </div>
         </div>
       </div>
