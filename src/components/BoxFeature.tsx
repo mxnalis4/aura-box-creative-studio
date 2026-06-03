@@ -56,7 +56,7 @@ export function BoxFeature({ box }: { box: Box }) {
             ))}
           </div>
 
-          <p className="mt-10 text-lg leading-relaxed opacity-90 max-w-md font-light">
+          <p className="mt-10 text-lg leading-relaxed opacity-90 max-w-md font-light text-justify">
             {box.copy}
           </p>
 
