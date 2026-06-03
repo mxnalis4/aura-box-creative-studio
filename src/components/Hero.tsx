@@ -55,14 +55,14 @@ export function Hero() {
 
       {/* marquee */}
       <div className="mt-20 md:mt-32 border-y border-[color:var(--ink)]/20 overflow-hidden">
-        <div className="flex animate-marquee whitespace-nowrap font-display italic text-[8vw] md:text-[5vw] leading-none py-4">
+        <div className="flex animate-marquee whitespace-nowrap font-display italic text-[4vw] md:text-[2vw] leading-none py-4">
           {Array.from({ length: 2 }).map((_, i) => (
             <span key={i} className="flex items-center">
-              <span className="px-8">Descobrir</span><span>✦</span>
-              <span className="px-8">Desbloquear</span><span>✦</span>
-              <span className="px-8">Encantar</span><span>✦</span>
-              <span className="px-8">Surpreender</span><span>✦</span>
-              <span className="px-8">Presentear</span><span>✦</span>
+              <span className="px-8">Descobrir</span><span className="inline-block w-1 h-1 rounded-full bg-current" />
+              <span className="px-8">Desbloquear</span><span className="inline-block w-1 h-1 rounded-full bg-current" />
+              <span className="px-8">Encantar</span><span className="inline-block w-1 h-1 rounded-full bg-current" />
+              <span className="px-8">Surpreender</span><span className="inline-block w-1 h-1 rounded-full bg-current" />
+              <span className="px-8">Presentear</span><span className="inline-block w-1 h-1 rounded-full bg-current" />
             </span>
           ))}
         </div>
