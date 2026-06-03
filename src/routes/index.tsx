@@ -1,29 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Nav } from "@/components/Nav";
+import { Hero } from "@/components/Hero";
+import { Manifesto } from "@/components/Manifesto";
+import { Boxes } from "@/components/Boxes";
+import { Process } from "@/components/Process";
+import { CTA, Footer } from "@/components/CTA";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Aura Box — Existe uma aura para cada pessoa" },
+      {
+        name: "description",
+        content:
+          "Presentes editoriais e personalizados. Quatro auras, quatro mundos: Spicy, Peace, Gym e Zen. Cada caixa é um ritual.",
+      },
+      { property: "og:title", content: "Aura Box — Existe uma aura para cada pessoa" },
+      {
+        property: "og:description",
+        content: "Presentes curados como editoriais. Descubra qual Aura conversa com você.",
+      },
+      { property: "og:type", content: "website" },
     ],
   }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="bg-[color:var(--bone)] text-[color:var(--ink)] min-h-screen">
+      <Nav />
+      <main>
+        <Hero />
+        <Manifesto />
+        <Boxes />
+        <Process />
+        <CTA />
+      </main>
+      <Footer />
     </div>
   );
 }

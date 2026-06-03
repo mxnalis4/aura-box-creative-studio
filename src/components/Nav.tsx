@@ -1,0 +1,15 @@
+import { AuraMark } from "./AuraMark";
+
+export function Nav() {
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-[color:var(--bone)]/70 border-b border-[color:var(--ink)]/10">
+      <div className="mx-auto max-w-[1600px] px-6 md:px-12 h-16 flex items-center justify-between">
+        <div className="text-xs tracking-editorial uppercase hidden md:block">Curadoria</div>
+        <a href="#top" className="text-2xl"><AuraMark /></a>
+        <a href="#boxes" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
+          Descobrir
+        </a>
+      </div>
+    </header>
+  );
+}
