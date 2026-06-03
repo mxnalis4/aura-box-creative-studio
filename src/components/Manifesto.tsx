@@ -7,10 +7,10 @@ export function Manifesto() {
         <div className="md:col-span-4 md:sticky md:top-28 self-start">
           <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Manifesto</div>
           <h2 className="mt-6 font-display text-5xl md:text-6xl leading-[0.95] whitespace-pre-line">
-            Alguns presentes são abertos.{"\n\n"}Outros são vividos.
+            Alguns presentes são abertos.{"\n"}Outros são vividos.
           </h2>
         </div>
-        <div className="md:col-span-7 md:col-start-6 space-y-8 text-[color:var(--stone)] text-lg leading-relaxed font-light">
+        <div className="md:col-span-7 md:col-start-6 space-y-8 text-[color:var(--stone)] text-lg leading-relaxed font-light text-justify">
           <p>
             Cada Aura Box é criada para transformar gestos em memórias. Selecionamos objetos, aromas, texturas e experiências capazes de despertar emoções autênticas e tornar cada ocasião extraordinária.
           </p>
