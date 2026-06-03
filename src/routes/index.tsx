@@ -4,6 +4,7 @@ import { Hero } from "@/components/Hero";
 import { Manifesto } from "@/components/Manifesto";
 import { Boxes } from "@/components/Boxes";
 import { Process } from "@/components/Process";
+import { AuraMemories } from "@/components/AuraMemories";
 import { CTA, Footer } from "@/components/CTA";
 
 export const Route = createFileRoute("/")({
@@ -34,6 +35,7 @@ function Index() {
         <Hero />
         <Manifesto />
         <Boxes />
+        <AuraMemories />
         <Process />
         <CTA />
       </main>
