@@ -56,9 +56,16 @@ export function BoxFeature({ box }: { box: Box }) {
             ))}
           </div>
 
-          <p className="mt-10 text-lg leading-relaxed opacity-90 max-w-md font-light text-justify">
+          <div className="mt-6 inline-flex items-center gap-2 text-[10px] tracking-editorial uppercase opacity-80">
+            <span>✓</span>
+            <span>Inclui Aura Memory exclusiva</span>
+          </div>
+
+          <p className="mt-6 text-lg leading-relaxed opacity-90 max-w-md font-light text-justify">
             {box.copy}
           </p>
+
+
 
           <a
             href="#cta"
