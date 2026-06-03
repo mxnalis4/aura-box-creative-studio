@@ -1,4 +1,4 @@
-export function AuraMark({ className = "" }: { className?: string }) {
+export function AuraMark({ className = "text-slate-600" }: { className?: string }) {
   return (
     <span className={`font-display italic text-[1.6em] leading-none ${className}`}>
       au<span className="not-italic font-display">r</span>a

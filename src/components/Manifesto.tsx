@@ -6,15 +6,13 @@ export function Manifesto() {
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 grid md:grid-cols-12 gap-10">
         <div className="md:col-span-4 md:sticky md:top-28 self-start">
           <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Manifesto</div>
-          <h2 className="mt-6 font-display text-5xl md:text-6xl leading-[0.95]">
-            Não vendemos produtos.
-            <span className="italic block">Entregamos rituais.</span>
+          <h2 className="mt-6 font-display text-5xl md:text-6xl leading-[0.95] whitespace-pre-line">
+            Alguns presentes são abertos.{"\n\n"}Outros são vividos.
           </h2>
         </div>
         <div className="md:col-span-7 md:col-start-6 space-y-8 text-[color:var(--stone)] text-lg leading-relaxed font-light">
           <p>
-            Cada Aura Box é montada como um editorial — papel, peso, perfume e silêncio
-            entre os objetos. O que está dentro importa. O que se sente ao abrir importa mais.
+            Cada Aura Box é criada para transformar gestos em memórias. Selecionamos objetos, aromas, texturas e experiências capazes de despertar emoções autênticas e tornar cada ocasião extraordinária.
           </p>
           <p>
             A chave é nosso símbolo. Ela não tranca: ela abre. Abre uma noite,

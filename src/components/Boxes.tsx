@@ -10,12 +10,12 @@ export function Boxes() {
       <div className="bg-[color:var(--bone)] py-20 text-center">
         <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— A coleção</div>
         <h2 className="mt-6 font-display text-5xl md:text-7xl leading-none">
-          Quatro auras.
-          <span className="italic"> Quatro mundos.</span>
+          Transforme Presentes
+          <span className="italic"> em Experiencias.</span>
         </h2>
         <p className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6">
-          Cada box carrega uma cor, uma vibração e um ritual. Escolha a aura — nós
-          cuidamos do resto.
+          Cada box guarda uma aura única, uma intenção especial e uma experiência
+          a ser vivida. Escolha a sensação que deseja despertar.
         </p>
       </div>
 
@@ -40,7 +40,7 @@ export function Boxes() {
           index: "II",
           name: "Peace Box",
           italic: "Box",
-          traits: ["Calma", "Conforto", "Pausa"],
+          traits: ["Calma", "Conforto", "FÉ"],
           ritual: "Ritual da manhã",
           copy:
             "O cheiro do café antes do mundo começar. Uma caixa para quem precisa lembrar que respirar fundo também é luxo.",
@@ -56,7 +56,7 @@ export function Boxes() {
           index: "III",
           name: "Gym Box",
           italic: "Box",
-          traits: ["Foco", "Força", "Evolução"],
+          traits: ["Foco", "RECOVERY", "MOTIVAÇÃO"],
           ritual: "Ritual da disciplina",
           copy:
             "Preto fosco, peso, repetição. Uma caixa para quem entendeu que a melhor versão é construída — não esperada.",
@@ -73,7 +73,7 @@ export function Boxes() {
           name: "Zen Box",
           italic: "Box",
           traits: ["Autocuidado", "Leveza", "Bem-estar"],
-          ritual: "Ritual do silêncio",
+          ritual: "RITUAL DO BEM-ESTAR",
           copy:
             "Pele, água, vapor. Uma caixa para devolver a alguém aquele tempo gentil que ela esqueceu de reservar para si.",
           image: zen,
