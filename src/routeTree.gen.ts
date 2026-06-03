@@ -9,38 +9,129 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MSlugRouteImport } from './routes/m.$slug'
+import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
+import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
+import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authenticated/admin/memories'
 
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MSlugRoute = MSlugRouteImport.update({
+  id: '/m/$slug',
+  path: '/m/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedMemoriesIndexRoute =
+  AuthenticatedMemoriesIndexRouteImport.update({
+    id: '/memories/',
+    path: '/memories/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMemoriesNewRoute =
+  AuthenticatedMemoriesNewRouteImport.update({
+    id: '/memories/new',
+    path: '/memories/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminMemoriesRoute =
+  AuthenticatedAdminMemoriesRouteImport.update({
+    id: '/admin/memories',
+    path: '/admin/memories',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/m/$slug': typeof MSlugRoute
+  '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
+  '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/memories/': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/m/$slug': typeof MSlugRoute
+  '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
+  '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/memories': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/m/$slug': typeof MSlugRoute
+  '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
+  '/_authenticated/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/_authenticated/memories/': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/m/$slug'
+    | '/admin/memories'
+    | '/memories/new'
+    | '/memories/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/m/$slug'
+    | '/admin/memories'
+    | '/memories/new'
+    | '/memories'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/m/$slug'
+    | '/_authenticated/admin/memories'
+    | '/_authenticated/memories/new'
+    | '/_authenticated/memories/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  MSlugRoute: typeof MSlugRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +139,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/m/$slug': {
+      id: '/m/$slug'
+      path: '/m/$slug'
+      fullPath: '/m/$slug'
+      preLoaderRoute: typeof MSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/memories/': {
+      id: '/_authenticated/memories/'
+      path: '/memories'
+      fullPath: '/memories/'
+      preLoaderRoute: typeof AuthenticatedMemoriesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/memories/new': {
+      id: '/_authenticated/memories/new'
+      path: '/memories/new'
+      fullPath: '/memories/new'
+      preLoaderRoute: typeof AuthenticatedMemoriesNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/memories': {
+      id: '/_authenticated/admin/memories'
+      path: '/admin/memories'
+      fullPath: '/admin/memories'
+      preLoaderRoute: typeof AuthenticatedAdminMemoriesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminMemoriesRoute: typeof AuthenticatedAdminMemoriesRoute
+  AuthenticatedMemoriesNewRoute: typeof AuthenticatedMemoriesNewRoute
+  AuthenticatedMemoriesIndexRoute: typeof AuthenticatedMemoriesIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminMemoriesRoute: AuthenticatedAdminMemoriesRoute,
+  AuthenticatedMemoriesNewRoute: AuthenticatedMemoriesNewRoute,
+  AuthenticatedMemoriesIndexRoute: AuthenticatedMemoriesIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  MSlugRoute: MSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
