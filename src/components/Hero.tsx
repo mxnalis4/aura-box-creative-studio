@@ -11,13 +11,12 @@ export function Hero() {
             <span>Aura Box — Edição Atual</span>
           </div>
           <h1 className="font-display text-[14vw] md:text-[9vw] leading-[0.88] tracking-tight text-balance">
-            Existe uma
-            <span className="italic font-light"> aura </span>
-            para cada pessoa.
+            Uma Nova
+            <span className="italic font-light"> Forma </span>
+            de Presentear.
           </h1>
-          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed">
-            Presentes curados como editoriais. Cada caixa é uma personalidade —
-            uma cor, um ritual, uma memória pronta para ser desembrulhada.
+          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center">
+            Criada para impressionar. Pensada nos detalhes. Feita para conectar.
           </p>
           <div className="mt-10 flex items-center gap-6">
             <a
