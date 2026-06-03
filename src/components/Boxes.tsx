@@ -27,7 +27,7 @@ export function Boxes() {
           traits: ["Intenso", "Romântico", "Sensorial"],
           ritual: "Ritual da noite",
           copy:
-            "Veludo, cereja, lábios. Uma caixa para acender o quarto, baixar a luz e lembrar de tudo aquilo que se diz sem palavras.",
+            "Um toque de ousadia e paixão para acender os sentidos e transformar a rotina em um momento inesquecível a dois.",
           image: spicy,
           vibeVar: "--spicy",
           textOnVibe: "var(--bone)",
@@ -59,7 +59,7 @@ export function Boxes() {
           traits: ["Foco", "RECOVERY", "MOTIVAÇÃO"],
           ritual: "Ritual da disciplina",
           copy:
-            "Preto fosco, peso, repetição. Uma caixa para quem entendeu que a melhor versão é construída — não esperada.",
+            "Para quem não foge do foco: a dose exata de motivação e o alívio perfeito para o pós-treino.",
           image: gym,
           vibeVar: "--gym",
           textOnVibe: "var(--bone)",
@@ -75,7 +75,7 @@ export function Boxes() {
           traits: ["Autocuidado", "Leveza", "Bem-estar"],
           ritual: "RITUAL DO BEM-ESTAR",
           copy:
-            "Pele, água, vapor. Uma caixa para devolver a alguém aquele tempo gentil que ela esqueceu de reservar para si.",
+            "A sutil arte de desacelerar. Um rito completo e sofisticado que combina autocuidado premium, elementos de proteção e a delicadeza da aromaterapia para acolher os sentidos em um estado de absoluta calmaria.",
           image: zen,
           vibeVar: "--zen",
           textOnVibe: "var(--ink)",
