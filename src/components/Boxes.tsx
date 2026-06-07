@@ -1,5 +1,5 @@
 import { BoxFeature } from "./BoxFeature";
-import spicy from "@/assets/vibe-spicy.jpg";
+import spicy from "@/assets/vibe-spicy.png.asset.json";
 import peace from "@/assets/vibe-peace.jpg";
 import gym from "@/assets/vibe-gym.jpg";
 import zen from "@/assets/vibe-zen.jpg";
