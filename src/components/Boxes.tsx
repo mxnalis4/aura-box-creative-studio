@@ -2,7 +2,8 @@ import { BoxFeature } from "./BoxFeature";
 import spicyAsset from "@/assets/vibe-spicy.png.asset.json";
 const spicy = spicyAsset.url;
 import peace from "@/assets/vibe-peace.jpg";
-import gym from "@/assets/vibe-gym.jpg";
+import gymAsset from "@/assets/vibe-gym.png.asset.json";
+const gym = gymAsset.url;
 import zen from "@/assets/vibe-zen.jpg";
 
 export function Boxes() {
