@@ -1,4 +1,5 @@
 import { BoxFeature } from "./BoxFeature";
+import { PeaceBoxFeature } from "./PeaceBoxFeature";
 import spicyAsset from "@/assets/vibe-spicy.png.asset.json";
 const spicy = spicyAsset.url;
 import peaceAsset from "@/assets/vibe-peace.png.asset.json";
@@ -38,7 +39,7 @@ export function Boxes() {
         }}
       />
 
-      <BoxFeature
+      <PeaceBoxFeature
         box={{
           index: "II",
           name: "Peace Box",
@@ -50,7 +51,6 @@ export function Boxes() {
           image: peace,
           vibeVar: "--peace",
           textOnVibe: "var(--ink)",
-          align: "right",
         }}
       />
 
