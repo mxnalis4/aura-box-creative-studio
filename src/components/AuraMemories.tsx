@@ -1,10 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 export function AuraMemories() {
   const navigate = useNavigate();
-  const [checking, setChecking] = useState(false);
+  const [checking] = useState(false);
 
   function onCreate() {
     navigate({ to: "/aura-memories" });
