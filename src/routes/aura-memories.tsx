@@ -78,6 +78,7 @@ function MemoryHero() {
 
 function MemoryForm() {
   const [photos, setPhotos] = useState<File[]>([]);
+  const [submitted, setSubmitted] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = (files: FileList | null) => {
@@ -92,8 +93,36 @@ function MemoryForm() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Frontend-only for now; emotional continuation step
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (submitted) {
+    return (
+      <section className="px-6 md:px-12 pb-40 pt-10">
+        <div className="mx-auto max-w-2xl text-center animate-fade-up">
+          <div className="flex items-center justify-center gap-4 text-[10px] tracking-editorial uppercase text-[color:var(--stone)] opacity-80">
+            <span className="h-px w-10 bg-current opacity-40" />
+            <span>Memória recebida</span>
+            <span className="h-px w-10 bg-current opacity-40" />
+          </div>
+          <h2 className="mt-10 font-display text-4xl md:text-5xl leading-tight">
+            Sua memória começou a existir.
+            <span className="italic font-light"> Em breve, será eterna.</span>
+          </h2>
+          <p className="mt-8 text-[color:var(--stone)] font-light leading-relaxed">
+            Entraremos em contato para finalizar os últimos detalhes do seu presente.
+          </p>
+          <button
+            onClick={() => setSubmitted(false)}
+            className="mt-12 text-[10px] tracking-[0.4em] uppercase border-b border-[color:var(--ink)]/40 pb-1 hover:border-[color:var(--ink)] transition"
+          >
+            Criar outra memória
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="px-6 md:px-12 pb-32">
