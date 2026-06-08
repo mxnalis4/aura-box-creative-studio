@@ -1,23 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 
 export function AuraMemories() {
   const navigate = useNavigate();
-  const [checking, setChecking] = useState(false);
+  const [checking] = useState(false);
 
-  async function onCreate() {
-    setChecking(true);
-    try {
-      const { data } = await supabase.auth.getUser();
-      if (!data.user) {
-        navigate({ to: "/auth", search: { redirect: "/memories/new" } });
-        return;
-      }
-      navigate({ to: "/_authenticated/memories/new", search: {} });
-    } finally {
-      setChecking(false);
-    }
+  function onCreate() {
+    navigate({ to: "/aura-memories" });
   }
 
   return (
