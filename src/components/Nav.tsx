@@ -8,6 +8,9 @@ export function Nav() {
         <Link to="/" className="text-xs tracking-editorial uppercase hidden md:block">Curadoria</Link>
         <Link to="/" className="text-2xl"><AuraMark /></Link>
         <div className="flex items-center gap-5">
+          <Link to="/aura-memories" className="text-xs tracking-editorial uppercase opacity-70 hover:opacity-100 hidden md:inline">
+            Memories
+          </Link>
           <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-70 hover:opacity-100 hidden md:inline">
             Memórias
           </Link>
