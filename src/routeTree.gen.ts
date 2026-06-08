@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
@@ -20,6 +21,11 @@ import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authen
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuraMemoriesRoute = AuraMemoriesRouteImport.update({
+  id: '/aura-memories',
+  path: '/aura-memories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -57,6 +63,7 @@ const AuthenticatedAdminMemoriesRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/m/$slug': typeof MSlugRoute
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aura-memories'
     | '/auth'
     | '/m/$slug'
     | '/admin/memories'
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/aura-memories'
     | '/auth'
     | '/m/$slug'
     | '/admin/memories'
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/aura-memories'
     | '/auth'
     | '/m/$slug'
     | '/_authenticated/admin/memories'
@@ -112,6 +124,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuraMemoriesRoute: typeof AuraMemoriesRoute
   AuthRoute: typeof AuthRoute
   MSlugRoute: typeof MSlugRoute
 }
@@ -123,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aura-memories': {
+      id: '/aura-memories'
+      path: '/aura-memories'
+      fullPath: '/aura-memories'
+      preLoaderRoute: typeof AuraMemoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -188,9 +208,20 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuraMemoriesRoute: AuraMemoriesRoute,
   AuthRoute: AuthRoute,
   MSlugRoute: MSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
