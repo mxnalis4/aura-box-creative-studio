@@ -9,8 +9,6 @@
   src: local("Cormorant Garamond"), local("Playfair Display");
 }
 
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap");
-
 @theme inline {
   --font-display: "Cormorant Garamond", "Playfair Display", serif;
   --font-body: "Inter", system-ui, sans-serif;
