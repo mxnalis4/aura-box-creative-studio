@@ -1,7 +1,7 @@
 const steps = [
-  { n: "01", t: "Escolha uma aura", d: "Quatro mundos, quatro personalidades. Selecione a que conversa com quem você quer presentear." },
-  { n: "02", t: "Personalize o gesto", d: "Acrescente um bilhete escrito à mão e escolha a data exata da entrega." },
-  { n: "03", t: "Receba o ritual", d: "Embalagem editorial, papel de seda, lacre Aura. Chega como abre — em silêncio." },
+  { n: "01", t: "Escolha uma aura certa.", d: "Cada box nasce de uma atmosfera única. Escolha a narrativa que melhor traduz quem vai receber." },
+  { n: "02", t: "Personalize o gesto.", d: "Reúna imagens, palavras de afeto e uma trilha sonora especial em uma memória digital criada para permanecer." },
+  { n: "03", t: "Entregue uma experiência.", d: "Quando a intenção e curadoria se encontram, nasce uma experiência que vai além do presente." },
 ];
 
 export function Process() {
