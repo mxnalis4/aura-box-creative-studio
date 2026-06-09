@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/CTA";
+import { saveDraft } from "@/lib/memory-draft";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/aura-memories")({
   head: () => ({
@@ -77,9 +79,12 @@ function MemoryHero() {
 }
 
 function MemoryForm() {
+  const navigate = useNavigate();
   const [photos, setPhotos] = useState<File[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleFiles = (files: FileList | null) => {
     if (!files) return;
@@ -91,38 +96,42 @@ function MemoryForm() {
     setPhotos(photos.filter((_, idx) => idx !== i));
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setError(null);
+    setSubmitting(true);
+
+    const fd = new FormData(e.currentTarget);
+    const draft = {
+      recipientName: String(fd.get("recipientName") || "").trim(),
+      memoryTitle: String(fd.get("recipientName") || "").trim()
+        ? `Para ${String(fd.get("recipientName"))}`
+        : "Aura Memory",
+      message: String(fd.get("message") || "").trim(),
+      spotifyUrl: String(fd.get("spotifyUrl") || "").trim(),
+      specialDate: String(fd.get("specialDate") || ""),
+      hasPhotos: photos.length > 0,
+    };
+
+    if (!draft.recipientName || !draft.message) {
+      setError("Preencha nome e mensagem.");
+      setSubmitting(false);
+      return;
+    }
+
+    saveDraft(draft);
+
+    // Verifica se já está autenticado — se sim, vai direto pro wizard;
+    // senão, redireciona para /auth e volta com o rascunho preservado.
+    const { data } = await supabase.auth.getUser();
+    if (data.user) {
+      navigate({ to: "/_authenticated/memories/new", search: { fromDraft: "1" } });
+    } else {
+      navigate({ to: "/auth", search: { redirect: "/_authenticated/memories/new?fromDraft=1" } });
+    }
   };
 
-  if (submitted) {
-    return (
-      <section className="px-6 md:px-12 pb-40 pt-10">
-        <div className="mx-auto max-w-2xl text-center animate-fade-up">
-          <div className="flex items-center justify-center gap-4 text-[10px] tracking-editorial uppercase text-[color:var(--stone)] opacity-80">
-            <span className="h-px w-10 bg-current opacity-40" />
-            <span>Memória recebida</span>
-            <span className="h-px w-10 bg-current opacity-40" />
-          </div>
-          <h2 className="mt-10 font-display text-4xl md:text-5xl leading-tight">
-            Sua memória começou a existir.
-            <span className="italic font-light"> Em breve, será eterna.</span>
-          </h2>
-          <p className="mt-8 text-[color:var(--stone)] font-light leading-relaxed">
-            Entraremos em contato para finalizar os últimos detalhes do seu presente.
-          </p>
-          <button
-            onClick={() => setSubmitted(false)}
-            className="mt-12 text-[10px] tracking-[0.4em] uppercase border-b border-[color:var(--ink)]/40 pb-1 hover:border-[color:var(--ink)] transition"
-          >
-            Criar outra memória
-          </button>
-        </div>
-      </section>
-    );
-  }
+
 
   return (
     <section className="px-6 md:px-12 pb-32">
