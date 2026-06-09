@@ -13,13 +13,31 @@ const memoryInput = z.object({
   galleryPhotos: z.array(z.string().url().max(1000)).max(5).default([]),
 });
 
+const SIGNED_URL_TTL = 60 * 60; // 1h
+
+function extractStoragePath(url: string, bucket = "aura-memories"): string | null {
+  // Matches both public and signed URL shapes
+  const m = url.match(new RegExp(`/storage/v1/object/(?:public|sign)/${bucket}/([^?]+)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+async function signMaybe(
+  admin: { storage: { from: (b: string) => { createSignedUrl: (p: string, t: number) => Promise<{ data: { signedUrl: string } | null }> } } },
+  url: string | null,
+): Promise<string | null> {
+  if (!url) return null;
+  const path = extractStoragePath(url);
+  if (!path) return url;
+  const { data } = await admin.storage.from("aura-memories").createSignedUrl(path, SIGNED_URL_TTL);
+  return data?.signedUrl ?? null;
+}
+
 export const createMemory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => memoryInput.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    // Verify order belongs to user and has no memory yet
     const { data: order, error: orderErr } = await supabase
       .from("orders")
       .select("id, user_id")
@@ -39,7 +57,6 @@ export const createMemory = createServerFn({ method: "POST" })
 
     const slug = nanoid(8).toLowerCase().replace(/[_-]/g, "x");
 
-    // Generate QR code (server-side)
     const qrcode = await import("qrcode");
     const origin = process.env.PUBLIC_APP_URL || "https://aura-box-creative-studio.lovable.app";
     const memoryUrl = `${origin}/m/${slug}`;
@@ -49,7 +66,6 @@ export const createMemory = createServerFn({ method: "POST" })
       color: { dark: "#1a1a1a", light: "#f5f3ee" },
     });
 
-    // Upload QR PNG to storage
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const base64 = qrDataUrl.split(",")[1];
     const qrBuffer = Buffer.from(base64, "base64");
@@ -59,11 +75,7 @@ export const createMemory = createServerFn({ method: "POST" })
       .upload(qrPath, qrBuffer, { contentType: "image/png", upsert: true });
     if (upErr) throw new Error(upErr.message);
 
-    const { data: pub } = supabaseAdmin.storage
-      .from("aura-memories")
-      .getPublicUrl(qrPath);
-    const qrUrl = pub.publicUrl;
-
+    // Store the storage path (not a public URL) so we can sign on read.
     const { data: created, error: insErr } = await supabase
       .from("aura_memories")
       .insert({
@@ -76,13 +88,17 @@ export const createMemory = createServerFn({ method: "POST" })
         cover_photo: data.coverPhoto || null,
         gallery_photos: data.galleryPhotos,
         slug,
-        qr_code_url: qrUrl,
+        qr_code_url: qrPath,
       })
       .select()
       .single();
     if (insErr) throw new Error(insErr.message);
 
-    return { id: created.id, slug, memoryUrl, qrUrl };
+    const { data: signedQr } = await supabaseAdmin.storage
+      .from("aura-memories")
+      .createSignedUrl(qrPath, SIGNED_URL_TTL);
+
+    return { id: created.id, slug, memoryUrl, qrUrl: signedQr?.signedUrl ?? "" };
   });
 
 export const getMyOrdersAndMemories = createServerFn({ method: "GET" })
@@ -101,7 +117,16 @@ export const getMyOrdersAndMemories = createServerFn({ method: "GET" })
         .eq("user_id", userId)
         .order("created_at", { ascending: false }),
     ]);
-    return { orders: orders ?? [], memories: memories ?? [] };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const signedMemories = await Promise.all(
+      (memories ?? []).map(async (m) => ({
+        ...m,
+        qr_code_url: m.qr_code_url ? await signMaybe(supabaseAdmin, m.qr_code_url) : null,
+      })),
+    );
+
+    return { orders: orders ?? [], memories: signedMemories };
   });
 
 export const createSimulatedOrder = createServerFn({ method: "POST" })
@@ -125,31 +150,55 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
     const { data: memory, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, created_at"
+        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, created_at",
       )
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return memory;
+    if (!memory) return null;
+
+    const cover = await signMaybe(supabaseAdmin, memory.cover_photo);
+    const gallery = Array.isArray(memory.gallery_photos)
+      ? await Promise.all(
+          (memory.gallery_photos as string[]).map((u) => signMaybe(supabaseAdmin, u)),
+        )
+      : [];
+
+    return {
+      ...memory,
+      cover_photo: cover,
+      gallery_photos: gallery.filter(Boolean) as string[],
+    };
   });
 
 export const listAllMemoriesAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Acesso negado.");
-
+    const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Admin check using service role (has_role is no longer callable via API).
+    const { data: roleRow } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) throw new Error("Acesso negado.");
+
     const { data, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "id, slug, recipient_name, memory_title, qr_code_url, created_at, order_id, user_id, profiles:profiles!aura_memories_user_id_fkey(email, full_name)"
+        "id, slug, recipient_name, memory_title, qr_code_url, created_at, order_id, user_id, profiles:profiles!aura_memories_user_id_fkey(email, full_name)",
       )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+
+    const signed = await Promise.all(
+      (data ?? []).map(async (m) => ({
+        ...m,
+        qr_code_url: m.qr_code_url ? await signMaybe(supabaseAdmin, m.qr_code_url) : null,
+      })),
+    );
+    return signed;
   });
