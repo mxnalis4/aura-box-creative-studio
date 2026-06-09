@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import {
   createMemory,
+  createSimulatedOrder,
   getMyOrdersAndMemories,
 } from "@/lib/memories.functions";
+import { readDraft, clearDraft } from "@/lib/memory-draft";
 
 export const Route = createFileRoute("/_authenticated/memories/new")({
   validateSearch: (s: Record<string, unknown>) =>
@@ -20,6 +22,7 @@ function WizardPage() {
   const navigate = useNavigate();
   const fetchData = useServerFn(getMyOrdersAndMemories);
   const create = useServerFn(createMemory);
+  const simulateOrder = useServerFn(createSimulatedOrder);
 
   const [step, setStep] = useState(1);
   const [orderId, setOrderId] = useState<string | null>(orderIdParam ?? null);
@@ -31,19 +34,45 @@ function WizardPage() {
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<null | { memoryUrl: string; qrUrl: string }>(null);
+  const [done, setDone] = useState<null | { memoryUrl: string; qrUrl: string; slug: string; recipientName: string }>(null);
   const [needsOrder, setNeedsOrder] = useState(false);
+  const draftConsumed = useRef(false);
 
-  // Resolve orderId if missing: pick first order without memory
+  // Consome rascunho público (se vier de /aura-memories) — preenche os campos
+  // e auto-cria um pedido se o usuário não tiver nenhum.
+  useEffect(() => {
+    if (draftConsumed.current) return;
+    const draft = readDraft();
+    if (!draft) return;
+    draftConsumed.current = true;
+    setRecipientName(draft.recipientName);
+    setMemoryTitle(draft.memoryTitle || `Para ${draft.recipientName}`);
+    setMessage(draft.message);
+    setSpotifyUrl(draft.spotifyUrl);
+    clearDraft();
+  }, []);
+
+  // Resolve orderId if missing: pick first order without memory; cria simulado se nenhum.
   useEffect(() => {
     if (orderId) return;
-    fetchData().then((d) => {
+    fetchData().then(async (d) => {
       const memOrders = new Set(d.memories.map((m) => m.order_id));
       const available = d.orders.find((o) => !memOrders.has(o.id));
-      if (available) setOrderId(available.id);
-      else setNeedsOrder(true);
+      if (available) {
+        setOrderId(available.id);
+        return;
+      }
+      // Sem pedido disponível: enquanto o checkout Stripe não está plugado,
+      // criamos um pedido "Aura Memory standalone" para que o usuário consiga
+      // finalizar a memória do mesmo jeito.
+      try {
+        const created = await simulateOrder({ data: { boxType: "Aura Memory" } });
+        setOrderId(created.id);
+      } catch {
+        setNeedsOrder(true);
+      }
     });
-  }, [orderId, fetchData]);
+  }, [orderId, fetchData, simulateOrder]);
 
   async function handleUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
