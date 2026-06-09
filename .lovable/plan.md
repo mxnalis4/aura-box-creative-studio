@@ -1,92 +1,99 @@
-# Aura Memories — Plano de Implementação
+# Fluxo completo Aura — Memories + Checkout + Curadoria
 
-Funcionalidade central da Aura Box: cada compra desbloqueia uma página digital personalizada com mensagem, fotos, música e QR Code.
+Esse plano tem 3 frentes que vamos entregar numa rodada só. Estado atual: o backend de Memories já existe parcialmente (tabelas `aura_memories` + `orders`, função `createMemory` com QR code, página pública `/m/$slug`, painel admin esqueleto). Falta conectar tudo e o pagamento.
 
-## 1. Backend (Lovable Cloud / Supabase)
+---
 
-Habilitar **Lovable Cloud** para ter banco, autenticação e storage.
+## Frente 1 — Aura Memories ponta a ponta
 
-**Tabelas**
-- `profiles` — perfil básico do usuário (auto-criado via trigger no signup)
-- `orders` — pedidos (id, user_id, box_type, status, created_at). Por ora um seed manual / criação simplificada (sem checkout real)
-- `aura_memories` — conforme spec: id, user_id, order_id, recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos (jsonb), slug (unique), qr_code_url, created_at, updated_at
-- `user_roles` + enum `app_role` (`admin`, `user`) + função `has_role()` (padrão seguro)
+### Fluxo do usuário (cliente final)
+```text
+/aura-memories (formulário público, sem login)
+        │  Continuar →
+        ▼
+Login rápido / cadastro (e-mail + Google)
+        │
+        ▼
+Salva no banco + upload fotos + gera slug + gera QR PNG
+        │
+        ▼
+Tela "Memória pronta": preview + QR code + link /m/[slug] + botão baixar QR
+```
 
-**RLS**
-- `aura_memories`: SELECT público (para a página `/m/[slug]`); INSERT/UPDATE/DELETE apenas dono ou admin
-- `orders`: dono lê os próprios; admin lê todos
-- 1 memória por pedido garantida via `UNIQUE(order_id)`
+### O que vou implementar
+- Reescrever `src/routes/aura-memories.tsx` para coletar todos os campos com `react-hook-form` + `zod` (nome, título, mensagem, fotos, Spotify, data).
+- Form público pré-preenche, mas no Continuar pede login (modal) → ao logar, chama `createMemory` server fn.
+- Upload das fotos pro bucket privado `aura-memories/{userId}/photos/{nanoid}.jpg` antes de submeter; passar URLs no payload.
+- Após sucesso: tela editorial mostrando QR + link copiar + botão "Baixar QR em PDF" (uso `jspdf` no client).
+- `/m/$slug` já existe — vou polir o visual da "abertura" (efeito reveal + galeria masonry + player Spotify).
+- Adicionar `/memories/[slug]/preview` para o cliente ver antes de finalizar.
 
-**Storage**
-- Bucket público `aura-memories` para capa e galeria
+### Painel admin (você)
+- `/admin/memories` lista todas com: data, destinatário, cliente (e-mail), status, preview, **botão Baixar QR (PNG)** e **botão Baixar Kit de Impressão (PDF A6)** com QR + nome destinatário + URL.
+- Filtro por data, busca por nome destinatário/cliente, contagem total.
+- Para acessar, você precisa estar marcado como `admin` em `user_roles` — vou te orientar a rodar 1 SQL pra promover seu usuário.
 
-## 2. Autenticação
+---
 
-- Página `/auth` com email/senha (signup + login)
-- Layout `_authenticated` para rotas protegidas
-- Após login, redirect de volta ao fluxo desejado
+## Frente 2 — Stripe (Lovable Payments) nos botões "Comprar"
 
-## 3. Home — Seção de destaque
+### Decisão técnica
+- Stripe (Lovable Payments seamless) — **não Paddle** (Paddle não cobre produto físico no BR).
+- Modo: tax calculation only (`automatic_tax: { enabled: true }`) — Stripe calcula imposto, você fica responsável por emissão fiscal/NF.
+- 4 produtos criados via `batch_create_product` após enable: Spicy / Peace / Gym / Zen Box.
 
-Substituir o componente atual `AuraMemories` por uma versão alinhada à spec:
-- Título: "O presente não termina quando a caixa é aberta."
-- Texto e botão **"Criar Minha Memória"**
-- Lógica do botão:
-  - Não logado → `/auth`
-  - Logado sem pedido válido → modal/tela "Para criar uma Aura Memory, é necessário possuir uma Aura Box" + botão "Montar Minha Aura Box" → `#boxes`
-  - Logado com pedido sem memória → `/memories/new?orderId=...`
+### Fluxo de compra
+```text
+Home /boxes → clica "Comprar" em uma box
+        ▼
+Server fn createCheckout (cria Stripe Checkout Session)
+        ▼
+Stripe Checkout hospedado (cartão, Pix, boleto, Apple/Google Pay)
+        ▼
+Webhook /api/public/webhooks/stripe → cria order com status='paid'
+        ▼
+Redireciona /pedido/sucesso?order=xxx
+        │
+        ▼
+CTA: "Crie a Aura Memory deste presente" → leva pra /aura-memories pré-vinculado ao order_id
+```
 
-Adicionar selo **"✓ Inclui Aura Memory exclusiva"** nos cards de produto em `Boxes.tsx`.
+### O que vou implementar
+- Botão "Comprar" em cada `BoxFeature` chama server fn.
+- Webhook verifica assinatura, insere `orders`.
+- Página `/pedido/sucesso` com CTA editorial para criar a memória.
+- Liga o `orderId` ao `createMemory` automaticamente.
 
-## 4. Fluxo de criação `/memories/new`
+### Ação sua (necessária — não consigo fazer por você)
+1. Aprovar o tool `enable_stripe_payments` (vai abrir formulário pedindo nome/email/dados do negócio).
+2. Depois eu crio os 4 produtos com preços que **você me passar agora ou depois** (ex: Spicy R$ 189, Peace R$ 169, Gym R$ 199, Zen R$ 229 — só exemplos).
 
-Wizard de 5 etapas (mobile-first, clean):
-1. Nome do presenteado + título da memória
-2. Mensagem (limite ~500 caracteres, contador)
-3. Upload de até 5 fotos (primeira = capa) → Supabase Storage
-4. Link do Spotify (validação básica + preview via oEmbed)
-5. Pré-visualização (igual à página final)
+---
 
-Finalizar:
-- Gerar slug aleatório seguro (nanoid, 6–8 chars, único)
-- Gerar QR Code (lib `qrcode`) apontando para `https://<domínio>/m/<slug>`, salvar PNG no Storage
-- Salvar registro, redirecionar para tela de sucesso com URL e botão **Baixar QR Code**
+## Frente 3 — Botão flutuante WhatsApp (curadoria)
 
-## 5. Página pública `/m/$slug`
+- Componente `WhatsAppFloat.tsx` global no `__root.tsx`.
+- Ícone minimalista (não verde berrante — vou usar variant editorial: círculo bone/ink com ícone fino), canto inferior direito.
+- Hover revela tooltip "Falar com a curadoria".
+- Abre `https://wa.me/55XXXXXXXXXXX?text=Olá, gostaria de conversar sobre uma Aura Box`.
+- Aparece após 800ms de scroll (não atrapalha o hero).
 
-Server function pública (admin client, projeção segura):
-- Tela inicial: capa + nome + "Esta memória foi criada especialmente para você." + botão **Abrir Memória**
-- Conteúdo: mensagem, galeria, player Spotify (embed)
-- Encerramento: "Alguns presentes são abertos uma vez. Algumas memórias podem ser revisitadas para sempre."
-- SEO/OG meta dinâmicas (título, descrição, og:image = capa)
+### Ação sua
+- Me passa o **número de WhatsApp** com DDD (ex: `5511999999999`). Sem ele coloco um placeholder.
 
-## 6. Painel admin `/_authenticated/admin/memories`
+---
 
-Protegido por `has_role(uid, 'admin')`:
-- Tabela: pedido, cliente, data, status da memória
-- Ações: visualizar (`/m/slug`), editar, baixar QR Code
+## Resumo de arquivos
+**Novos:** `src/lib/checkout.functions.ts`, `src/routes/api/public/webhooks/stripe.ts`, `src/routes/pedido.sucesso.tsx`, `src/components/WhatsAppFloat.tsx`, `src/components/MemorySuccess.tsx`.
+**Editados:** `src/routes/aura-memories.tsx`, `src/routes/m.$slug.tsx`, `src/components/BoxFeature.tsx`, `src/routes/__root.tsx`, `src/routes/_authenticated/admin/memories.tsx`, `src/routes/_authenticated/memories/index.tsx`.
 
-## 7. Dependências
+---
 
-- `qrcode` (geração do PNG do QR)
-- `nanoid` (slug)
-- `react-hook-form` + `zod` (validação do wizard) — já comum no projeto
+## O que preciso de você antes de começar
 
-## Detalhes técnicos
+1. ✅ Confirmar: pode habilitar **Stripe** agora? (vai abrir formulário)
+2. 💰 Preços das 4 boxes (ou autorizo eu colocar valores sugeridos e você ajusta depois?)
+3. 📱 Número de WhatsApp da curadoria
+4. 👤 E-mail da sua conta no app (pra eu te promover a admin via SQL)
 
-- Rotas TanStack: `src/routes/auth.tsx`, `src/routes/_authenticated/memories/new.tsx`, `src/routes/_authenticated/memories/index.tsx` (minhas memórias), `src/routes/_authenticated/admin/memories.tsx`, `src/routes/m.$slug.tsx` (pública, SSR com og:image)
-- Server fns em `src/lib/memories.functions.ts` (criar, listar, atualizar) — `requireSupabaseAuth`
-- Server fn pública `getMemoryBySlug` usando `supabaseAdmin` (import dinâmico dentro do handler) com projeção de colunas seguras
-- Upload de imagens direto do browser para o bucket (RLS no `storage.objects`)
-- QR code gerado no servidor (server fn) para garantir URL pública correta
-
-## Escopo NÃO incluído (confirmar se deseja)
-
-- Checkout/pagamento real — usaremos um botão "Simular compra" temporário que cria um `order` para testes, até integrarmos Stripe
-- Edição completa da memória após criação (apenas admin por ora; cliente pode ser adicionado depois)
-
-## Pergunta antes de começar
-
-Confirma o escopo acima? Em especial:
-1. OK simularmos a compra (cria `order`) sem checkout real por agora?
-2. Login apenas email/senha, ou quer também Google?
+Pode responder em 1 mensagem só com tudo. Depois eu executo as 3 frentes em sequência.
