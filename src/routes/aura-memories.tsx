@@ -147,6 +147,7 @@ function MemoryForm() {
         >
           <input
             type="text"
+            name="recipientName"
             required
             maxLength={120}
             placeholder="Ex.: Maria, meu amor"
@@ -160,6 +161,7 @@ function MemoryForm() {
           hint="Escreva com calma. Será lida muitas vezes."
         >
           <textarea
+            name="message"
             required
             maxLength={1500}
             rows={6}
@@ -229,6 +231,7 @@ function MemoryForm() {
         >
           <input
             type="url"
+            name="spotifyUrl"
             maxLength={500}
             placeholder="https://open.spotify.com/track/…"
             className="memory-input"
@@ -240,22 +243,26 @@ function MemoryForm() {
           label="Data especial"
           hint="Opcional. Um dia que mereça ser lembrado."
         >
-          <input type="date" className="memory-input" />
+          <input type="date" name="specialDate" className="memory-input" />
         </Field>
 
         <div className="pt-8 flex flex-col items-center gap-6">
+          {error && (
+            <p className="text-xs text-red-700 tracking-wide">{error}</p>
+          )}
           <button
             type="submit"
-            className="group relative inline-flex items-center gap-4 px-14 py-5 bg-[color:var(--ink)] text-[color:var(--bone)] text-[10px] tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:gap-6"
+            disabled={submitting}
+            className="group relative inline-flex items-center gap-4 px-14 py-5 bg-[color:var(--ink)] text-[color:var(--bone)] text-[10px] tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:gap-6 disabled:opacity-50"
           >
-            <span className="relative z-10">Continuar</span>
+            <span className="relative z-10">{submitting ? "Preparando…" : "Continuar"}</span>
             <span className="relative z-10 transition-transform duration-500 group-hover:translate-x-1">
               →
             </span>
             <span className="absolute inset-0 bg-[color:var(--stone)] -translate-x-full group-hover:translate-x-0 transition-transform duration-700" />
           </button>
           <p className="text-[10px] tracking-editorial uppercase opacity-50 text-center max-w-xs">
-            Seus dados ficam guardados com discrição
+            Próximo passo: criar sua conta para guardar a memória com segurança.
           </p>
         </div>
       </form>
