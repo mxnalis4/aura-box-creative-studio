@@ -117,7 +117,7 @@ function WizardPage() {
           galleryPhotos: photos,
         },
       });
-      setDone({ memoryUrl: result.memoryUrl, qrUrl: result.qrUrl });
+      setDone({ memoryUrl: result.memoryUrl, qrUrl: result.qrUrl, slug: result.slug, recipientName });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao criar");
     } finally {
