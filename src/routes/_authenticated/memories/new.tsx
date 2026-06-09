@@ -9,6 +9,7 @@ import {
   getMyOrdersAndMemories,
 } from "@/lib/memories.functions";
 import { readDraft, clearDraft } from "@/lib/memory-draft";
+import { downloadMemoryKit } from "@/lib/memory-kit";
 
 export const Route = createFileRoute("/_authenticated/memories/new")({
   validateSearch: (s: Record<string, unknown>) =>
@@ -152,20 +153,52 @@ function WizardPage() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6 bg-[color:var(--bone)]">
-        <div className="max-w-md text-center">
+      <div className="min-h-screen flex items-center justify-center px-6 py-20 bg-[color:var(--bone)]">
+        <div className="max-w-md text-center animate-fade-up">
           <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Memória criada</div>
-          <h1 className="mt-6 font-display text-5xl leading-none">Pronta para ser <span className="italic">revisitada.</span></h1>
-          <img src={done.qrUrl} alt="QR Code" className="mt-8 mx-auto w-48 h-48 border border-[color:var(--ink)]/15" />
-          <p className="mt-6 text-sm text-[color:var(--stone)]">Sua memória está acessível em:</p>
-          <a href={done.memoryUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-mono border-b border-[color:var(--ink)] pb-0.5 break-all">
+          <h1 className="mt-6 font-display text-5xl leading-none">
+            Pronta para ser <span className="italic">revisitada.</span>
+          </h1>
+          <p className="mt-6 text-sm text-[color:var(--stone)] font-light leading-relaxed">
+            Imprima o QR Code e coloque dentro da box. Quem receber, escaneia e abre a memória.
+          </p>
+
+          <div className="mt-10 mx-auto inline-block p-6 bg-white border border-[color:var(--ink)]/15">
+            <img src={done.qrUrl} alt="QR Code" className="w-48 h-48 block" />
+          </div>
+
+          <p className="mt-8 text-[10px] tracking-editorial uppercase text-[color:var(--stone)]">Link da memória</p>
+          <a
+            href={done.memoryUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-block text-sm font-mono border-b border-[color:var(--ink)] pb-0.5 break-all"
+          >
             {done.memoryUrl}
           </a>
-          <div className="mt-8 flex flex-col gap-3 items-center">
-            <a href={done.qrUrl} download className="bg-[color:var(--ink)] text-[color:var(--bone)] px-6 py-3 text-xs tracking-editorial uppercase">
-              Baixar QR Code
+
+          <div className="mt-10 flex flex-col gap-3 items-center">
+            <button
+              onClick={() =>
+                downloadMemoryKit({
+                  qrDataUrl: done.qrUrl,
+                  recipientName: done.recipientName,
+                  memoryUrl: done.memoryUrl,
+                  slug: done.slug,
+                })
+              }
+              className="bg-[color:var(--ink)] text-[color:var(--bone)] px-8 py-4 text-[10px] tracking-[0.3em] uppercase hover:opacity-90 transition"
+            >
+              Baixar kit de impressão (PDF)
+            </button>
+            <a
+              href={done.qrUrl}
+              download={`aura-${done.slug}.png`}
+              className="text-[10px] tracking-[0.3em] uppercase opacity-70 hover:opacity-100 pt-2"
+            >
+              Apenas o QR (PNG)
             </a>
-            <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
+            <Link to="/_authenticated/memories" className="mt-4 text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
               Ver minhas memórias →
             </Link>
           </div>
@@ -173,6 +206,7 @@ function WizardPage() {
       </div>
     );
   }
+
 
   const canNext = {
     1: recipientName.trim() && memoryTitle.trim(),
