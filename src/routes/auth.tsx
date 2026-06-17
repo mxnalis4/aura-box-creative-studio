@@ -18,6 +18,7 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -29,25 +30,31 @@ function AuthPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setSuccess(null);
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(redirect)}`,
             data: { full_name: fullName },
           },
         });
         if (error) throw error;
+        if (!data.session) {
+          setSuccess("Conta criada. Confirme seu e-mail e você voltará automaticamente para finalizar sua Aura Memory.");
+          return;
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
       navigate({ to: redirect });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro inesperado");
+      const message = err instanceof Error ? err.message : "Erro inesperado";
+      setError(message.includes("Email not confirmed") ? "Confirme seu e-mail antes de entrar." : message);
     } finally {
       setLoading(false);
     }
@@ -102,6 +109,7 @@ function AuthPage() {
             />
           </div>
           {error && <p className="text-xs text-red-600">{error}</p>}
+          {success && <p className="text-xs text-[color:var(--stone)] leading-relaxed">{success}</p>}
           <button
             type="submit"
             disabled={loading}
@@ -113,7 +121,11 @@ function AuthPage() {
 
         <button
           type="button"
-          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+          onClick={() => {
+            setMode(mode === "signin" ? "signup" : "signin");
+            setError(null);
+            setSuccess(null);
+          }}
           className="mt-6 text-xs tracking-editorial uppercase opacity-60 hover:opacity-100"
         >
           {mode === "signin" ? "Não tem conta? Criar conta" : "Já tem conta? Entrar"}
