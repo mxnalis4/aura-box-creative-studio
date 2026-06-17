@@ -37,7 +37,7 @@ export function Footer() {
             beaurabox@gmail.com
           </a>
           <a
-            href="https://wa.me/5561981201377"
+            href="https://web.whatsapp.com/send?phone=5561981201377"
             target="_blank"
             rel="noopener noreferrer"
             className="block normal-case tracking-normal text-[color:var(--ink)] hover:underline"
