@@ -1,6 +1,6 @@
 import { KeyIcon } from "./AuraMark";
 
-const WHATSAPP_FOOTER_URL = `https://wa.me/5561981201377?text=${encodeURIComponent("Olá, gostaria de conversar com a curadoria Aura sobre uma box.")}`;
+const WHATSAPP_FOOTER_URL = `https://api.whatsapp.com/send?phone=5561981201377&text=${encodeURIComponent("Olá, gostaria de conversar com a curadoria Aura sobre uma box.")}`;
 
 export function CTA() {
   return (
