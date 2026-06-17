@@ -160,7 +160,7 @@ function WizardPage() {
             Pronta para ser <span className="italic">revisitada.</span>
           </h1>
           <p className="mt-6 text-sm text-[color:var(--stone)] font-light leading-relaxed">
-            Imprima o QR Code e coloque dentro da box. Quem receber, escaneia e abre a memória.
+            Seu QR Code foi salvo com sucesso. Ele será preparado para ir junto com a sua Aura Box.
           </p>
 
           <div className="mt-10 mx-auto inline-block p-6 bg-white border border-[color:var(--ink)]/15">

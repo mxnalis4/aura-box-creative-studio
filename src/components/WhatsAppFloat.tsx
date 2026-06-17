@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 // Substitua pelo número real da curadoria (formato: DDI + DDD + número, só dígitos).
 const WHATSAPP_NUMBER = "5561981201377";
 const MESSAGE = "Olá, gostaria de conversar com a curadoria Aura sobre uma box.";
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(MESSAGE)}`;
 
 export function WhatsAppFloat() {
   const [visible, setVisible] = useState(false);
@@ -13,7 +14,11 @@ export function WhatsAppFloat() {
     return () => clearTimeout(t);
   }, []);
 
-  const href = `https://web.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(MESSAGE)}`;
+  const openWhatsApp = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const opened = window.open(WHATSAPP_URL, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = WHATSAPP_URL;
+  };
 
   return (
     <div
@@ -24,7 +29,8 @@ export function WhatsAppFloat() {
       onMouseLeave={() => setExpanded(false)}
     >
       <a
-        href={href}
+        href={WHATSAPP_URL}
+        onClick={openWhatsApp}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Falar com a curadoria Aura no WhatsApp"
