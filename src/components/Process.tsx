@@ -1,7 +1,8 @@
 const steps = [
-  { n: "01", t: "Escolha uma aura certa.", d: "Cada box nasce de uma atmosfera única. Escolha a narrativa que melhor traduz quem vai receber." },
-  { n: "02", t: "Personalize o gesto.", d: "Reúna imagens, palavras de afeto e uma trilha sonora especial em uma memória digital criada para permanecer." },
-  { n: "03", t: "Entregue uma experiência.", d: "Quando a intenção e curadoria se encontram, nasce uma experiência que vai além do presente." },
+  { n: "01", t: "Escolha sua Aura", d: "Selecione a experiência que melhor representa quem irá receber." },
+  { n: "02", t: "Personalize a Memória", d: "Adicione fotos, mensagem e uma música especial." },
+  { n: "03", t: "Receba a Experiência", d: "Tudo é preparado com curadoria e atenção aos detalhes." },
+  { n: "04", t: "Reviva quando quiser", d: "Escaneie o QR Code e revisite aquele momento para sempre." },
 ];
 
 export function Process() {
@@ -17,7 +18,7 @@ export function Process() {
             </h2>
           </div>
         </div>
-        <div className="grid md:grid-cols-3 gap-px bg-[color:var(--ink)]/15">
+        <div className="grid md:grid-cols-4 gap-px bg-[color:var(--ink)]/15">
           {steps.map((s) => (
             <div key={s.n} className="bg-[color:var(--bone)] p-10 md:p-12 min-h-[280px] flex flex-col">
               <div className="font-display text-6xl">{s.n}</div>
