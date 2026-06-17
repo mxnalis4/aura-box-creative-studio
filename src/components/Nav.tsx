@@ -11,9 +11,6 @@ export function Nav() {
           <Link to="/aura-memories" className="text-xs tracking-editorial uppercase opacity-70 hover:opacity-100 hidden md:inline">
             Memories
           </Link>
-          <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-70 hover:opacity-100 hidden md:inline">
-            Memórias
-          </Link>
           <a href="#boxes" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
             Descobrir
           </a>
