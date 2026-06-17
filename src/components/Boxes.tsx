@@ -35,6 +35,7 @@ export function Boxes() {
           vibeVar: "--spicy",
           textOnVibe: "var(--bone)",
           align: "left",
+          boxSlug: "spicy",
         }}
       />
 
@@ -51,6 +52,7 @@ export function Boxes() {
           vibeVar: "--peace",
           textOnVibe: "var(--ink)",
           align: "right",
+          boxSlug: "peace",
         }}
       />
 
@@ -67,6 +69,7 @@ export function Boxes() {
           vibeVar: "--gym",
           textOnVibe: "var(--bone)",
           align: "left",
+          boxSlug: "gym",
         }}
       />
 
@@ -83,6 +86,7 @@ export function Boxes() {
           vibeVar: "--zen",
           textOnVibe: "var(--ink)",
           align: "right",
+          boxSlug: "zen",
         }}
       />
     </div>
