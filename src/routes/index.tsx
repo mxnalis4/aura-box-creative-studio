@@ -35,11 +35,11 @@ function Index() {
       <Nav />
       <main>
         <Hero />
-        <AuraMemories />
+        <Manifesto />
         <Boxes />
         <Process />
         <MemoryExample />
-        <Manifesto />
+        <AuraMemories />
         <BrandManifesto />
         <CTA />
       </main>
