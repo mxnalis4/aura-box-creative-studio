@@ -13,10 +13,10 @@ export function Boxes() {
       <div className="bg-[color:var(--bone)] py-20 text-center">
         <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— A coleção</div>
         <h2 className="mt-6 font-display text-5xl md:text-7xl leading-none">
-          Não apresentamos produtos.
-          <span className="italic block">Apresentamos emoções.</span>
+          Transforme Presentes
+          <span className="italic"> em Experiencias.</span>
         </h2>
-        <p className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6 font-light">
+        <p className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6">
           Cada box guarda uma aura única, uma intenção especial e uma experiência
           a ser vivida. Escolha a sensação que deseja despertar.
         </p>
@@ -25,12 +25,12 @@ export function Boxes() {
       <BoxFeature
         box={{
           index: "I",
-          name: "Date Box",
+          name: "Spicy Box",
           italic: "Box",
-          traits: ["Conexão", "Presença", "Memórias"],
-          ritual: "Ritual a dois",
+          traits: ["Intenso", "Romântico", "Sensorial"],
+          ritual: "Ritual da noite",
           copy:
-            "Momentos especiais não acontecem por acaso. Eles são criados. Uma experiência pensada para transformar tempo juntos em lembranças inesquecíveis.",
+            "Um toque de ousadia e paixão para acender os sentidos e transformar a rotina em um momento inesquecível a dois.",
           image: spicy,
           vibeVar: "--spicy",
           textOnVibe: "var(--bone)",
@@ -44,10 +44,10 @@ export function Boxes() {
           index: "II",
           name: "Peace Box",
           italic: "Box",
-          traits: ["Pausa", "Conforto", "Presença"],
+          traits: ["Calma", "Conforto", "FÉ"],
           ritual: "Ritual da manhã",
           copy:
-            "O cheiro do café antes do mundo despertar. Uma caixa criada para desacelerar. Para transformar alguns minutos do dia em um pequeno ritual de bem-estar.",
+            "O cheiro do café antes do mundo começar. Uma caixa para quem precisa lembrar que respirar fundo também é luxo.",
           image: peace,
           vibeVar: "--peace",
           textOnVibe: "var(--ink)",
@@ -61,10 +61,10 @@ export function Boxes() {
           index: "III",
           name: "Gym Box",
           italic: "Box",
-          traits: ["Disciplina", "Superação", "Evolução"],
-          ritual: "Ritual da constância",
+          traits: ["Foco", "RECOVERY", "MOTIVAÇÃO"],
+          ritual: "Ritual da disciplina",
           copy:
-            "Para quem entende que cada treino é um compromisso silencioso consigo mesmo. Uma experiência criada para celebrar a constância.",
+            "Para quem não foge do foco: a dose exata de motivação e o alívio perfeito para o pós-treino.",
           image: gym,
           vibeVar: "--gym",
           textOnVibe: "var(--bone)",
@@ -79,9 +79,9 @@ export function Boxes() {
           name: "Zen Box",
           italic: "Box",
           traits: ["Autocuidado", "Leveza", "Bem-estar"],
-          ritual: "Ritual do bem-estar",
+          ritual: "RITUAL DO BEM-ESTAR",
           copy:
-            "A sutil arte de desacelerar. Um rito completo que combina autocuidado premium e a delicadeza da aromaterapia para acolher os sentidos em um estado de absoluta calmaria.",
+            "A sutil arte de desacelerar. Um rito completo e sofisticado que combina autocuidado premium, elementos de proteção e a delicadeza da aromaterapia para acolher os sentidos em um estado de absoluta calmaria.",
           image: zen,
           vibeVar: "--zen",
           textOnVibe: "var(--ink)",

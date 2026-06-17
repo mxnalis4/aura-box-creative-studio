@@ -1,7 +1,5 @@
 import { KeyIcon } from "./AuraMark";
 
-const WHATSAPP_FOOTER_URL = `https://api.whatsapp.com/send?phone=5561981201377&text=${encodeURIComponent("Olá, gostaria de conversar com a curadoria Aura sobre uma box.")}`;
-
 export function CTA() {
   return (
     <section id="cta" className="bg-[color:var(--ink)] text-[color:var(--bone)] py-32 md:py-48 relative overflow-hidden">
@@ -39,7 +37,7 @@ export function Footer() {
             beaurabox@gmail.com
           </a>
           <a
-            href={WHATSAPP_FOOTER_URL}
+            href="https://wa.me/5561981201377"
             target="_blank"
             rel="noopener noreferrer"
             className="block normal-case tracking-normal text-[color:var(--ink)] hover:underline"

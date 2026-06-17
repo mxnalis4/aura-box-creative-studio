@@ -142,7 +142,7 @@ function WizardPage() {
             Montar minha Aura Box
           </Link>
           <div className="mt-4">
-            <Link to="/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
+            <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
               ou simular uma compra (teste)
             </Link>
           </div>
@@ -160,7 +160,7 @@ function WizardPage() {
             Pronta para ser <span className="italic">revisitada.</span>
           </h1>
           <p className="mt-6 text-sm text-[color:var(--stone)] font-light leading-relaxed">
-            Seu QR Code foi salvo com sucesso. Ele será preparado para ir junto com a sua Aura Box.
+            Imprima o QR Code e coloque dentro da box. Quem receber, escaneia e abre a memória.
           </p>
 
           <div className="mt-10 mx-auto inline-block p-6 bg-white border border-[color:var(--ink)]/15">
@@ -198,7 +198,7 @@ function WizardPage() {
             >
               Apenas o QR (PNG)
             </a>
-            <Link to="/memories" className="mt-4 text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
+            <Link to="/_authenticated/memories" className="mt-4 text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">
               Ver minhas memórias →
             </Link>
           </div>
@@ -218,7 +218,7 @@ function WizardPage() {
   return (
     <div className="min-h-screen bg-[color:var(--bone)] text-[color:var(--ink)] px-6 py-12">
       <div className="mx-auto max-w-xl">
-        <Link to="/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">← Cancelar</Link>
+        <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">← Cancelar</Link>
 
         <div className="mt-8 flex items-center gap-2 text-xs tracking-editorial uppercase text-[color:var(--stone)]">
           {[1, 2, 3, 4, 5].map((n) => (

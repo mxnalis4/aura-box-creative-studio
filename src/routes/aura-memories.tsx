@@ -125,9 +125,9 @@ function MemoryForm() {
     // senão, redireciona para /auth e volta com o rascunho preservado.
     const { data } = await supabase.auth.getUser();
     if (data.user) {
-      navigate({ to: "/memories/new" });
+      navigate({ to: "/_authenticated/memories/new", search: {} });
     } else {
-      navigate({ to: "/auth", search: { redirect: "/memories/new" } });
+      navigate({ to: "/auth", search: { redirect: "/_authenticated/memories/new" } });
     }
   };
 
