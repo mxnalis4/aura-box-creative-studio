@@ -4,14 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: "Editorial";
-  src: local("Cormorant Garamond"), local("Playfair Display");
-}
-
 @theme inline {
-  --font-display: "Cormorant Garamond", "Playfair Display", serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "Fraunces", "Cormorant Garamond", serif;
+  --font-body: "Manrope", "Inter", system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -76,6 +76,9 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         return_url: data.returnUrl,
         shipping_address_collection: { allowed_countries: ["BR"] },
         phone_number_collection: { enabled: true },
+        payment_method_options: {
+          card: { installments: { enabled: true } },
+        },
         ...(customerId && { customer: customerId, customer_update: { shipping: "auto", address: "auto" } }),
         payment_intent_data: { description: productDescription },
         ...(data.userId && {

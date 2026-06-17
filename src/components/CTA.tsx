@@ -28,7 +28,23 @@ export function Footer() {
   return (
     <footer className="bg-[color:var(--bone)] border-t border-[color:var(--ink)]/15">
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 py-12 grid md:grid-cols-3 gap-8 text-xs tracking-editorial uppercase text-[color:var(--stone)]">
-        <div>© Aura Box — {new Date().getFullYear()}</div>
+        <div className="space-y-2">
+          <div>© Aura Box — {new Date().getFullYear()}</div>
+          <a
+            href="mailto:beaurabox@gmail.com"
+            className="block normal-case tracking-normal text-[color:var(--ink)] hover:underline"
+          >
+            beaurabox@gmail.com
+          </a>
+          <a
+            href="https://wa.me/5561981201377"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block normal-case tracking-normal text-[color:var(--ink)] hover:underline"
+          >
+            WhatsApp +55 61 98120-1377
+          </a>
+        </div>
         <div className="md:text-center font-display italic text-base normal-case tracking-normal text-[color:var(--ink)]">
           Uma nova forma de presentear.
         </div>
