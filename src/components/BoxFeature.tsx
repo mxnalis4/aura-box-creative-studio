@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+
 type Box = {
   index: string;
   name: string;
@@ -6,9 +8,10 @@ type Box = {
   ritual: string;
   copy: string;
   image: string;
-  vibeVar: string;       // css var for vibe color
-  textOnVibe: string;    // tailwind text color
+  vibeVar: string;
+  textOnVibe: string;
   align: "left" | "right";
+  boxSlug: "spicy" | "peace" | "gym" | "zen";
 };
 
 export function BoxFeature({ box }: { box: Box }) {
@@ -67,12 +70,22 @@ export function BoxFeature({ box }: { box: Box }) {
 
 
 
-          <a
-            href="#cta"
-            className="mt-10 inline-flex items-center gap-3 text-xs tracking-editorial uppercase border-b border-current pb-1 hover:opacity-70 transition"
-          >
-            Desbloquear esta aura →
-          </a>
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <Link
+              to="/checkout"
+              search={{ box: box.boxSlug }}
+              className="inline-flex items-center gap-3 px-8 py-4 text-xs tracking-editorial uppercase hover:opacity-90 transition"
+              style={{ backgroundColor: box.textOnVibe, color: `var(${box.vibeVar})` }}
+            >
+              Comprar — R$ 330
+            </Link>
+            <Link
+              to="/aura-memories"
+              className="inline-flex items-center gap-3 text-xs tracking-editorial uppercase border-b border-current pb-1 hover:opacity-70 transition"
+            >
+              Criar Aura Memory →
+            </Link>
+          </div>
         </div>
       </div>
     </section>

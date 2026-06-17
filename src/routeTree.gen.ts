@@ -13,7 +13,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CheckoutIndexRouteImport } from './routes/checkout/index'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout/return'
 import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
 import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
 import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authenticated/admin/memories'
@@ -37,9 +39,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MSlugRoute = MSlugRouteImport.update({
   id: '/m/$slug',
   path: '/m/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout/return',
+  path: '/checkout/return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedMemoriesIndexRoute =
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
+  '/checkout/': typeof CheckoutIndexRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
   '/memories/': typeof AuthenticatedMemoriesIndexRoute
@@ -74,7 +88,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
+  '/checkout': typeof CheckoutIndexRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
   '/memories': typeof AuthenticatedMemoriesIndexRoute
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
+  '/checkout/': typeof CheckoutIndexRoute
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/_authenticated/memories/new': typeof AuthenticatedMemoriesNewRoute
   '/_authenticated/memories/': typeof AuthenticatedMemoriesIndexRoute
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/'
     | '/aura-memories'
     | '/auth'
+    | '/checkout/return'
     | '/m/$slug'
+    | '/checkout/'
     | '/admin/memories'
     | '/memories/new'
     | '/memories/'
@@ -105,7 +125,9 @@ export interface FileRouteTypes {
     | '/'
     | '/aura-memories'
     | '/auth'
+    | '/checkout/return'
     | '/m/$slug'
+    | '/checkout'
     | '/admin/memories'
     | '/memories/new'
     | '/memories'
@@ -115,7 +137,9 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aura-memories'
     | '/auth'
+    | '/checkout/return'
     | '/m/$slug'
+    | '/checkout/'
     | '/_authenticated/admin/memories'
     | '/_authenticated/memories/new'
     | '/_authenticated/memories/'
@@ -126,7 +150,9 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuraMemoriesRoute: typeof AuraMemoriesRoute
   AuthRoute: typeof AuthRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   MSlugRoute: typeof MSlugRoute
+  CheckoutIndexRoute: typeof CheckoutIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -159,11 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout/'
+      preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/m/$slug': {
       id: '/m/$slug'
       path: '/m/$slug'
       fullPath: '/m/$slug'
       preLoaderRoute: typeof MSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/return': {
+      id: '/checkout/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/memories/': {
@@ -210,7 +250,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuraMemoriesRoute: AuraMemoriesRoute,
   AuthRoute: AuthRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   MSlugRoute: MSlugRoute,
+  CheckoutIndexRoute: CheckoutIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
