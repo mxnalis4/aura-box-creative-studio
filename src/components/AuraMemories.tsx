@@ -17,19 +17,20 @@ export function AuraMemories() {
             — Aura Memories
           </div>
           <h2 className="mt-6 font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-balance">
-            O presente não termina
-            <span className="italic font-light"> quando a caixa </span>
-            é aberta.
+            Transforme emoções em
+            <span className="italic font-light"> algo que pode </span>
+            ser revisitado.
           </h2>
-          <p className="mt-8 text-[color:var(--stone)] text-lg leading-relaxed max-w-lg font-light">
-            Cada Aura Box pode incluir uma página digital exclusiva criada por você.
-            Adicione uma mensagem especial, até 5 fotos e uma música marcante.
+          <div className="mt-8 space-y-3 text-[color:var(--stone)] text-base leading-relaxed max-w-md font-light">
+            <p>Escolha suas fotos.</p>
+            <p>Escreva sua mensagem.</p>
+            <p>Adicione a música que marcou aquele momento.</p>
+          </div>
+          <p className="mt-8 text-[color:var(--ink)] text-base leading-relaxed max-w-lg font-light">
+            Dentro da Aura Box, um QR Code exclusivo guarda tudo isso para sempre.
           </p>
-          <p className="mt-4 text-[color:var(--stone)] text-base leading-relaxed max-w-lg font-light">
-            Tudo acessado através de um QR Code exclusivo dentro da caixa.
-          </p>
-          <p className="mt-4 text-[color:var(--ink)] text-base leading-relaxed max-w-lg font-light italic">
-            Uma lembrança que poderá ser revisitada para sempre.
+          <p className="mt-4 text-[color:var(--stone)] text-base leading-relaxed max-w-lg font-light italic">
+            Porque alguns presentes terminam quando a caixa é aberta. Este começa ali.
           </p>
 
           <button

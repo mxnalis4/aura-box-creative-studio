@@ -10,25 +10,28 @@ export function Hero() {
             <span className="h-px w-10 bg-[color:var(--ink)]" />
             <span>Aura Box — Edição Atual</span>
           </div>
-          <h1 className="font-display text-[14vw] md:text-[9vw] leading-[0.88] tracking-tight text-balance">
-            Uma Nova
-            <span className="italic font-light"> Forma </span>
-            de Presentear.
+          <h1 className="font-display text-[14vw] md:text-[8.5vw] leading-[0.9] tracking-tight text-balance">
+            Presentes passam.
+            <span className="italic font-light block">Memórias ficam.</span>
           </h1>
-          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center whitespace-pre-line">
-            Criada para impressionar. Pensada nos detalhes. {"\n"}
-            Feita para conectar.
+          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed whitespace-pre-line font-light">
+            Cada Aura Box é cuidadosamente criada {"\n"}
+            para transformar momentos em lembranças {"\n"}
+            que permanecem.
           </p>
-          <div className="mt-10 flex items-center gap-6">
+          <p className="mt-6 max-w-md text-[color:var(--stone)] text-sm leading-relaxed font-light italic">
+            Objetos selecionados. Experiências pensadas nos detalhes. E uma memória digital que poderá ser revisitada para sempre.
+          </p>
+          <div className="mt-12 flex items-center gap-6">
             <a
               href="#boxes"
               className="group inline-flex items-center gap-3 bg-[color:var(--ink)] text-[color:var(--bone)] px-7 py-4 text-xs tracking-editorial uppercase hover:bg-[color:var(--stone)] transition-colors"
             >
-              Qual é a sua aura?
+              Descobrir Coleções
               <span className="transition-transform group-hover:translate-x-1">→</span>
             </a>
-            <a href="#manifesto" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
-              Manifesto
+            <a href="#memories" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
+              Conhecer Aura Memories
             </a>
           </div>
         </div>
