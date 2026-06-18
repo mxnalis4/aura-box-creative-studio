@@ -18,7 +18,7 @@ export function AuraMemories() {
           </div>
           <h2 className="mt-6 font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-balance">
             O presente não termina
-            <span className="italic font-light"> quando a caixa </span>
+            <span className="font-light"> quando a caixa </span>
             é aberta.
           </h2>
           <p className="mt-8 text-[color:var(--stone)] text-lg leading-relaxed max-w-lg font-light">
