@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Fraunces", "Cormorant Garamond", serif;
+  --font-display: "Bodoni Moda", "Didot", "Times New Roman", serif;
   --font-body: "Manrope", "Inter", system-ui, sans-serif;
 
   --color-background: var(--background);
