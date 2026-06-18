@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Substitua pelo número real da curadoria (formato: DDI + DDD + número, só dígitos).
+// Número oficial da curadoria Aura (DDI + DDD + número, só dígitos).
 const WHATSAPP_NUMBER = "5561981201377";
-const MESSAGE = "Olá, gostaria de conversar com a curadoria Aura sobre uma box.";
+const MESSAGE = "Olá! Vim pelo site e gostaria de mais informações.";
 
 export function WhatsAppFloat() {
   const [visible, setVisible] = useState(false);
