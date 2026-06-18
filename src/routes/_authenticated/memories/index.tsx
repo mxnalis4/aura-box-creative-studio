@@ -57,7 +57,7 @@ function MyMemoriesPage() {
             Sair
           </button>
         </div>
-        <h1 className="mt-8 font-display text-6xl leading-none">Minhas <span className="italic">memórias</span></h1>
+        <h1 className="mt-8 font-display text-6xl leading-none">Minhas <span className="font-light">memórias</span></h1>
 
         {ordersWithoutMemory.length > 0 && (
           <section className="mt-12">
