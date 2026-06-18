@@ -2,6 +2,21 @@
 @source "../src";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: "Bentoga";
+  src: url("./assets/fonts/Bentoga-Thin.otf") format("opentype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bentoga";
+  src: url("./assets/fonts/BentogaItalic-Thin.otf") format("opentype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
