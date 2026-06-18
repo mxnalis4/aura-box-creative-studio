@@ -13,7 +13,7 @@ export function Process() {
             <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Como funciona</div>
             <h2 className="mt-6 font-display text-5xl md:text-6xl leading-[0.95]">
               Três gestos.
-              <span className="italic block">Uma memória.</span>
+              <span className="block font-light">Uma memória.</span>
             </h2>
           </div>
         </div>

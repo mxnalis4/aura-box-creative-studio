@@ -67,7 +67,7 @@ function AdminMemoriesPage() {
           <div>
             <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Curadoria</div>
             <h1 className="mt-3 font-display text-5xl md:text-6xl leading-none">
-              Memórias <span className="italic">criadas</span>
+              Memórias <span className="font-light">criadas</span>
             </h1>
             <p className="mt-3 text-sm text-[color:var(--stone)]">
               {rows.length} {rows.length === 1 ? "memória" : "memórias"} no total

@@ -7,7 +7,7 @@ export function CTA() {
         <KeyIcon className="w-10 h-20 mx-auto mb-10 opacity-80 animate-key" />
         <h2 className="font-display text-6xl md:text-[10rem] leading-[0.85] text-balance">
           A chave está
-          <span className="italic block">com você.</span>
+          <span className="block font-light">com você.</span>
         </h2>
         <p className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70 whitespace-pre-line">
           Porque algumas pessoas merecem {"\n"}
