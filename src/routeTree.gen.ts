@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as MemoriaCadastradaRouteImport } from './routes/memoria-cadastrada'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -20,6 +21,11 @@ import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
 import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authenticated/admin/memories'
 
+const MemoriaCadastradaRoute = MemoriaCadastradaRouteImport.update({
+  id: '/memoria-cadastrada',
+  path: '/memoria-cadastrada',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
   '/checkout': typeof CheckoutIndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/checkout/return': typeof CheckoutReturnRoute
   '/m/$slug': typeof MSlugRoute
   '/checkout/': typeof CheckoutIndexRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aura-memories'
     | '/auth'
+    | '/memoria-cadastrada'
     | '/checkout/return'
     | '/m/$slug'
     | '/checkout/'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aura-memories'
     | '/auth'
+    | '/memoria-cadastrada'
     | '/checkout/return'
     | '/m/$slug'
     | '/checkout'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aura-memories'
     | '/auth'
+    | '/memoria-cadastrada'
     | '/checkout/return'
     | '/m/$slug'
     | '/checkout/'
@@ -150,6 +162,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuraMemoriesRoute: typeof AuraMemoriesRoute
   AuthRoute: typeof AuthRoute
+  MemoriaCadastradaRoute: typeof MemoriaCadastradaRoute
   CheckoutReturnRoute: typeof CheckoutReturnRoute
   MSlugRoute: typeof MSlugRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
@@ -157,6 +170,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/memoria-cadastrada': {
+      id: '/memoria-cadastrada'
+      path: '/memoria-cadastrada'
+      fullPath: '/memoria-cadastrada'
+      preLoaderRoute: typeof MemoriaCadastradaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuraMemoriesRoute: AuraMemoriesRoute,
   AuthRoute: AuthRoute,
+  MemoriaCadastradaRoute: MemoriaCadastradaRoute,
   CheckoutReturnRoute: CheckoutReturnRoute,
   MSlugRoute: MSlugRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,

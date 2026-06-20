@@ -119,6 +119,7 @@ function WizardPage() {
         },
       });
       setDone({ memoryUrl: result.memoryUrl, qrUrl: result.qrUrl, slug: result.slug, recipientName });
+      navigate({ to: "/memoria-cadastrada", search: { slug: result.slug } });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao criar");
     } finally {
