@@ -7,7 +7,7 @@ export function CTA() {
         <KeyIcon className="w-10 h-20 mx-auto mb-10 opacity-80 animate-key" />
         <h2 className="font-display text-6xl md:text-[10rem] leading-[0.85] text-balance">
           A chave está
-          <span className="block font-light">com você.</span>
+          <span className="italic block">com você.</span>
         </h2>
         <p className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70 whitespace-pre-line">
           Porque algumas pessoas merecem {"\n"}
@@ -37,7 +37,7 @@ export function Footer() {
             beaurabox@gmail.com
           </a>
           <a
-            href="https://wa.me/5561981201377?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es."
+            href="https://wa.me/5561981201377"
             target="_blank"
             rel="noopener noreferrer"
             className="block normal-case tracking-normal text-[color:var(--ink)] hover:underline"

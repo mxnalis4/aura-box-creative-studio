@@ -45,7 +45,7 @@ export function BoxFeature({ box }: { box: Box }) {
 
           <h3 className="mt-8 font-display text-7xl md:text-[8rem] leading-[0.85]">
             {box.name.split(" ")[0]}
-            <span className="font-light block">{box.italic}</span>
+            <span className="italic font-light block">{box.italic}</span>
           </h3>
 
           <div className="mt-10 flex flex-wrap gap-2">

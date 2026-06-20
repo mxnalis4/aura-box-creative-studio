@@ -12,7 +12,7 @@ export function Hero() {
           </div>
           <h1 className="font-display text-[14vw] md:text-[9vw] leading-[0.88] tracking-tight text-balance">
             Uma Nova
-            <span className="font-light"> Forma </span>
+            <span className="italic font-light"> Forma </span>
             de Presentear.
           </h1>
           <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center whitespace-pre-line">

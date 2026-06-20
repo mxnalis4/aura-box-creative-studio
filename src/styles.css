@@ -2,26 +2,11 @@
 @source "../src";
 @import "tw-animate-css";
 
-@font-face {
-  font-family: "Bentoga";
-  src: url("./assets/fonts/Bentoga-Thin.otf") format("opentype");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Bentoga";
-  src: url("./assets/fonts/BentogaItalic-Thin.otf") format("opentype");
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Bentoga", "Bodoni Moda", "Didot", serif;
-  --font-body: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-display: "Fraunces", "Cormorant Garamond", serif;
+  --font-body: "Manrope", "Inter", system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

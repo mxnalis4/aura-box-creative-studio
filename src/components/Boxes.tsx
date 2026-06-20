@@ -14,7 +14,7 @@ export function Boxes() {
         <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— A coleção</div>
         <h2 className="mt-6 font-display text-5xl md:text-7xl leading-none">
           Transforme Presentes
-          <span className="font-light"> em Experiencias.</span>
+          <span className="italic"> em Experiencias.</span>
         </h2>
         <p className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6">
           Cada box guarda uma aura única, uma intenção especial e uma experiência

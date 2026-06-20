@@ -157,7 +157,7 @@ function WizardPage() {
         <div className="max-w-md text-center animate-fade-up">
           <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— Memória criada</div>
           <h1 className="mt-6 font-display text-5xl leading-none">
-            Pronta para ser <span className="font-light">revisitada.</span>
+            Pronta para ser <span className="italic">revisitada.</span>
           </h1>
           <p className="mt-6 text-sm text-[color:var(--stone)] font-light leading-relaxed">
             Imprima o QR Code e coloque dentro da box. Quem receber, escaneia e abre a memória.

@@ -53,7 +53,7 @@ function MemoryHero() {
           style={{ animationDelay: "120ms" }}
         >
           Crie algo que poderá ser
-          <span className="font-light"> revisitado para sempre.</span>
+          <span className="italic font-light"> revisitado para sempre.</span>
         </h1>
 
         <p
