@@ -1,10 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import {
-  getMyOrdersAndMemories,
-  createSimulatedOrder,
-} from "@/lib/memories.functions";
+import { getMyOrdersAndMemories } from "@/lib/memories.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/memories/")({
@@ -16,7 +13,6 @@ type Data = Awaited<ReturnType<typeof getMyOrdersAndMemories>>;
 
 function MyMemoriesPage() {
   const fetchData = useServerFn(getMyOrdersAndMemories);
-  const simulate = useServerFn(createSimulatedOrder);
   const navigate = useNavigate();
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,15 +27,11 @@ function MyMemoriesPage() {
     load();
   }, []);
 
-  async function onSimulate(boxType: string) {
-    await simulate({ data: { boxType } });
-    await load();
-  }
-
   async function onLogout() {
     await supabase.auth.signOut();
     navigate({ to: "/" });
   }
+
 
   if (loading || !data) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-[color:var(--stone)]">Carregando...</div>;
