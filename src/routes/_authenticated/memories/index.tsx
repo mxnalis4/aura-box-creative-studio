@@ -1,10 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import {
-  getMyOrdersAndMemories,
-  createSimulatedOrder,
-} from "@/lib/memories.functions";
+import { getMyOrdersAndMemories } from "@/lib/memories.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/memories/")({
@@ -16,7 +13,6 @@ type Data = Awaited<ReturnType<typeof getMyOrdersAndMemories>>;
 
 function MyMemoriesPage() {
   const fetchData = useServerFn(getMyOrdersAndMemories);
-  const simulate = useServerFn(createSimulatedOrder);
   const navigate = useNavigate();
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,15 +27,11 @@ function MyMemoriesPage() {
     load();
   }, []);
 
-  async function onSimulate(boxType: string) {
-    await simulate({ data: { boxType } });
-    await load();
-  }
-
   async function onLogout() {
     await supabase.auth.signOut();
     navigate({ to: "/" });
   }
+
 
   if (loading || !data) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-[color:var(--stone)]">Carregando...</div>;
@@ -108,21 +100,6 @@ function MyMemoriesPage() {
           )}
         </section>
 
-        <section className="mt-16 border-t border-[color:var(--ink)]/10 pt-10">
-          <h2 className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">Não tem pedido? (modo de teste)</h2>
-          <p className="mt-2 text-sm text-[color:var(--stone)]">Cada Aura Box adquirida desbloqueia uma memória. Por enquanto, simule uma compra:</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {["Spicy Box", "Peace Box", "Gym Box", "Zen Box"].map((b) => (
-              <button
-                key={b}
-                onClick={() => onSimulate(b)}
-                className="text-xs tracking-editorial uppercase border border-[color:var(--ink)] px-4 py-3 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)] transition"
-              >
-                Simular {b}
-              </button>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );
