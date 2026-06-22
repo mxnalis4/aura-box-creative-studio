@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { getMemoryBySlug } from "@/lib/memories.functions";
+import { getMusicInfo } from "@/lib/music-url";
 
 export const Route = createFileRoute("/m/$slug")({
   loader: async ({ params }) => {
@@ -40,10 +41,9 @@ export const Route = createFileRoute("/m/$slug")({
 function MemoryPage() {
   const { memory } = Route.useLoaderData();
   const [opened, setOpened] = useState(false);
+  const [embedFailed, setEmbedFailed] = useState(false);
   const gallery = (memory.gallery_photos as string[]) ?? [];
-  const spotify = memory.spotify_url
-    ? memory.spotify_url.replace("open.spotify.com/", "open.spotify.com/embed/")
-    : null;
+  const music = memory.spotify_url ? getMusicInfo(memory.spotify_url) : null;
 
   if (!opened) {
     return (
@@ -87,9 +87,38 @@ function MemoryPage() {
           </div>
         )}
 
-        {spotify && (
+        {music && (
           <div className="mt-12">
-            <iframe src={spotify} width="100%" height="152" allow="encrypted-media" className="border-0" />
+            {music.embedUrl && !embedFailed ? (
+              <iframe
+                src={music.embedUrl}
+                width="100%"
+                height="152"
+                allow="encrypted-media; autoplay; clipboard-write; picture-in-picture"
+                loading="lazy"
+                className="border-0 rounded"
+                onError={() => setEmbedFailed(true)}
+              />
+            ) : (
+              <div className="border border-[color:var(--ink)]/15 p-5 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="text-[10px] tracking-editorial uppercase text-[color:var(--stone)]">
+                    Música especial
+                  </div>
+                  <div className="mt-1 font-display text-lg truncate">
+                    {music.platform ?? "Link externo"}
+                  </div>
+                </div>
+                <a
+                  href={music.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-[color:var(--ink)] text-[color:var(--bone)] px-5 py-3 text-[10px] tracking-[0.25em] uppercase hover:opacity-90 shrink-0"
+                >
+                  Abrir música ↗
+                </a>
+              </div>
+            )}
           </div>
         )}
 
