@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { getMemoryBySlug } from "@/lib/memories.functions";
+import { getMusicInfo } from "@/lib/music-url";
 
 export const Route = createFileRoute("/m/$slug")({
   loader: async ({ params }) => {
