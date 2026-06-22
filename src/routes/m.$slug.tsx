@@ -41,10 +41,9 @@ export const Route = createFileRoute("/m/$slug")({
 function MemoryPage() {
   const { memory } = Route.useLoaderData();
   const [opened, setOpened] = useState(false);
+  const [embedFailed, setEmbedFailed] = useState(false);
   const gallery = (memory.gallery_photos as string[]) ?? [];
-  const spotify = memory.spotify_url
-    ? memory.spotify_url.replace("open.spotify.com/", "open.spotify.com/embed/")
-    : null;
+  const music = memory.spotify_url ? getMusicInfo(memory.spotify_url) : null;
 
   if (!opened) {
     return (
