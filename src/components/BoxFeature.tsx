@@ -71,14 +71,17 @@ export function BoxFeature({ box }: { box: Box }) {
 
 
           <div className="mt-10 flex flex-wrap items-center gap-6">
-            <Link
-              to="/checkout"
-              search={{ box: box.boxSlug }}
+            <a
+              href={`https://wa.me/5561981201377?text=${encodeURIComponent(
+                `Olá, quero adquirir uma ${box.name}.`,
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-3 px-8 py-4 text-xs tracking-editorial uppercase hover:opacity-90 transition"
               style={{ backgroundColor: box.textOnVibe, color: `var(${box.vibeVar})` }}
             >
-              Comprar — R$ 330
-            </Link>
+              Comprar pelo WhatsApp →
+            </a>
             <Link
               to="/aura-memories"
               className="inline-flex items-center gap-3 text-xs tracking-editorial uppercase border-b border-current pb-1 hover:opacity-70 transition"
