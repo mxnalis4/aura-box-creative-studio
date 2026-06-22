@@ -108,21 +108,6 @@ function MyMemoriesPage() {
           )}
         </section>
 
-        <section className="mt-16 border-t border-[color:var(--ink)]/10 pt-10">
-          <h2 className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">Não tem pedido? (modo de teste)</h2>
-          <p className="mt-2 text-sm text-[color:var(--stone)]">Cada Aura Box adquirida desbloqueia uma memória. Por enquanto, simule uma compra:</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {["Spicy Box", "Peace Box", "Gym Box", "Zen Box"].map((b) => (
-              <button
-                key={b}
-                onClick={() => onSimulate(b)}
-                className="text-xs tracking-editorial uppercase border border-[color:var(--ink)] px-4 py-3 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)] transition"
-              >
-                Simular {b}
-              </button>
-            ))}
-          </div>
-        </section>
       </div>
     </div>
   );
