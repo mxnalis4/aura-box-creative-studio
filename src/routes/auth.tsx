@@ -32,7 +32,7 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -41,6 +41,15 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        // If email confirmation is required, there's no session yet.
+        if (!data.session) {
+          // Try to sign in immediately (works when auto-confirm is on).
+          const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+          if (signInErr) {
+            setError("Conta criada! Verifique seu email para confirmar antes de entrar.");
+            return;
+          }
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -52,6 +61,7 @@ function AuthPage() {
       setLoading(false);
     }
   }
+
 
   return (
     <div className="min-h-screen bg-[color:var(--bone)] text-[color:var(--ink)] flex items-center justify-center px-6">
