@@ -1,25 +1,30 @@
 import { KeyIcon } from "./AuraMark";
+import { Stagger, RevealItem } from "./Reveal";
 
 export function CTA() {
   return (
     <section id="cta" className="bg-[color:var(--ink)] text-[color:var(--bone)] py-32 md:py-48 relative overflow-hidden">
-      <div className="mx-auto max-w-[1400px] px-6 md:px-12 text-center relative">
-        <KeyIcon className="w-10 h-20 mx-auto mb-10 opacity-80 animate-key" />
-        <h2 className="font-display text-6xl md:text-[10rem] leading-[0.85] text-balance">
+      <Stagger className="mx-auto max-w-[1400px] px-6 md:px-12 text-center relative" stagger={0.14}>
+        <RevealItem>
+          <KeyIcon className="w-10 h-20 mx-auto mb-10 opacity-80 animate-key" />
+        </RevealItem>
+        <RevealItem as="h2" className="font-display text-6xl md:text-[10rem] leading-[0.85] text-balance">
           A chave está
           <span className="italic block">com você.</span>
-        </h2>
-        <p className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70 whitespace-pre-line">
+        </RevealItem>
+        <RevealItem as="p" className="mt-10 max-w-md mx-auto text-[color:var(--bone)]/70 whitespace-pre-line">
           Porque algumas pessoas merecem {"\n"}
           mais do que um presente comum.
-        </p>
-        <a
-          href="#boxes"
-          className="mt-12 inline-flex items-center gap-3 border border-[color:var(--bone)] px-10 py-5 text-xs tracking-editorial uppercase hover:bg-[color:var(--bone)] hover:text-[color:var(--ink)] transition-colors"
-        >
-          Explorar a coleção →
-        </a>
-      </div>
+        </RevealItem>
+        <RevealItem>
+          <a
+            href="#boxes"
+            className="mt-12 inline-flex items-center gap-3 border border-[color:var(--bone)] px-10 py-5 text-xs tracking-editorial uppercase hover:bg-[color:var(--bone)] hover:text-[color:var(--ink)] transition-colors"
+          >
+            Explorar a coleção →
+          </a>
+        </RevealItem>
+      </Stagger>
     </section>
   );
 }

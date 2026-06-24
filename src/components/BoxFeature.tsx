@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Stagger, RevealItem } from "./Reveal";
 
 type Box = {
   index: string;
@@ -23,7 +24,7 @@ export function BoxFeature({ box }: { box: Box }) {
       style={{ backgroundColor: `var(${box.vibeVar})`, color: box.textOnVibe }}
     >
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 py-24 md:py-40 grid md:grid-cols-12 gap-10 items-center">
-        <div className={`md:col-span-6 ${isRight ? "md:order-2" : ""}`}>
+        <RevealItem className={`md:col-span-6 ${isRight ? "md:order-2" : ""}`}>
           <div className="aspect-[4/5] overflow-hidden">
             <img
               src={box.image}
@@ -34,21 +35,21 @@ export function BoxFeature({ box }: { box: Box }) {
               height={1500}
             />
           </div>
-        </div>
+        </RevealItem>
 
-        <div className={`md:col-span-5 ${isRight ? "md:order-1 md:col-start-2" : "md:col-start-8"}`}>
-          <div className="flex items-center gap-4 text-[10px] tracking-editorial uppercase opacity-80">
+        <Stagger className={`md:col-span-5 ${isRight ? "md:order-1 md:col-start-2" : "md:col-start-8"}`} stagger={0.1}>
+          <RevealItem className="flex items-center gap-4 text-[10px] tracking-editorial uppercase opacity-80">
             <span>Aura {box.index}</span>
             <span className="h-px flex-1 bg-current opacity-40" />
             <span>{box.ritual}</span>
-          </div>
+          </RevealItem>
 
-          <h3 className="mt-8 font-display text-7xl md:text-[8rem] leading-[0.85]">
+          <RevealItem as="h3" className="mt-8 font-display text-7xl md:text-[8rem] leading-[0.85]">
             {box.name.split(" ")[0]}
             <span className="italic font-light block">{box.italic}</span>
-          </h3>
+          </RevealItem>
 
-          <div className="mt-10 flex flex-wrap gap-2">
+          <RevealItem className="mt-10 flex flex-wrap gap-2">
             {box.traits.map((t) => (
               <span
                 key={t}
@@ -57,20 +58,18 @@ export function BoxFeature({ box }: { box: Box }) {
                 {t}
               </span>
             ))}
-          </div>
+          </RevealItem>
 
-          <div className="mt-6 inline-flex items-center gap-2 text-[10px] tracking-editorial uppercase opacity-80">
+          <RevealItem className="mt-6 inline-flex items-center gap-2 text-[10px] tracking-editorial uppercase opacity-80">
             <span>✓</span>
             <span>Inclui Aura Memory exclusiva</span>
-          </div>
+          </RevealItem>
 
-          <p className="mt-6 text-lg leading-relaxed opacity-90 max-w-md font-light text-justify">
+          <RevealItem as="p" className="mt-6 text-lg leading-relaxed opacity-90 max-w-md font-light text-justify">
             {box.copy}
-          </p>
+          </RevealItem>
 
-
-
-          <div className="mt-10 flex flex-wrap items-center gap-6">
+          <RevealItem className="mt-10 flex flex-wrap items-center gap-6">
             <a
               href={`https://wa.me/5561981201377?text=${encodeURIComponent(
                 `Olá, quero adquirir uma ${box.name}.`,
@@ -88,8 +87,8 @@ export function BoxFeature({ box }: { box: Box }) {
             >
               Criar Aura Memory →
             </Link>
-          </div>
-        </div>
+          </RevealItem>
+        </Stagger>
       </div>
     </section>
   );

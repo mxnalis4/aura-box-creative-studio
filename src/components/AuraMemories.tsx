@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Stagger, RevealItem, Reveal } from "./Reveal";
 
 export function AuraMemories() {
   const navigate = useNavigate();
@@ -12,35 +13,37 @@ export function AuraMemories() {
   return (
     <section id="memories" className="bg-[color:var(--bone)] py-24 md:py-40 overflow-hidden">
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 grid md:grid-cols-12 gap-12 md:gap-16 items-center">
-        <div className="md:col-span-6 md:order-1 order-2">
-          <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">
+        <Stagger className="md:col-span-6 md:order-1 order-2" stagger={0.1}>
+          <RevealItem className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">
             — Aura Memories
-          </div>
-          <h2 className="mt-6 font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-balance">
+          </RevealItem>
+          <RevealItem as="h2" className="mt-6 font-display text-5xl md:text-6xl lg:text-7xl leading-[0.95] text-balance">
             O presente não termina
             <span className="italic font-light"> quando a caixa </span>
             é aberta.
-          </h2>
-          <p className="mt-8 text-[color:var(--stone)] text-lg leading-relaxed max-w-lg font-light">
+          </RevealItem>
+          <RevealItem as="p" className="mt-8 text-[color:var(--stone)] text-lg leading-relaxed max-w-lg font-light">
             Cada Aura Box pode incluir uma página digital exclusiva criada por você.
             Adicione uma mensagem especial, até 5 fotos e uma música marcante.
-          </p>
-          <p className="mt-4 text-[color:var(--stone)] text-base leading-relaxed max-w-lg font-light">
+          </RevealItem>
+          <RevealItem as="p" className="mt-4 text-[color:var(--stone)] text-base leading-relaxed max-w-lg font-light">
             Tudo acessado através de um QR Code exclusivo dentro da caixa.
-          </p>
-          <p className="mt-4 text-[color:var(--ink)] text-base leading-relaxed max-w-lg font-light italic">
+          </RevealItem>
+          <RevealItem as="p" className="mt-4 text-[color:var(--ink)] text-base leading-relaxed max-w-lg font-light italic">
             Uma lembrança que poderá ser revisitada para sempre.
-          </p>
+          </RevealItem>
 
-          <button
-            onClick={onCreate}
-            disabled={checking}
-            className="mt-10 inline-flex items-center gap-3 bg-[color:var(--ink)] text-[color:var(--bone)] px-8 py-4 text-xs tracking-editorial uppercase hover:opacity-90 transition disabled:opacity-50"
-          >
-            Criar minha memória →
-          </button>
+          <RevealItem>
+            <button
+              onClick={onCreate}
+              disabled={checking}
+              className="mt-10 inline-flex items-center gap-3 bg-[color:var(--ink)] text-[color:var(--bone)] px-8 py-4 text-xs tracking-editorial uppercase hover:opacity-90 transition disabled:opacity-50"
+            >
+              Criar minha memória →
+            </button>
+          </RevealItem>
 
-          <div className="mt-10 flex items-center gap-4 text-xs tracking-editorial uppercase text-[color:var(--ink)]">
+          <RevealItem className="mt-10 flex items-center gap-4 text-xs tracking-editorial uppercase text-[color:var(--ink)]">
             <span className="flex items-center gap-2">
               <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--ink)]" />
               Aura Box
@@ -55,11 +58,11 @@ export function AuraMemories() {
               <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--ink)]" />
               Memória Digital
             </span>
-          </div>
-        </div>
+          </RevealItem>
+        </Stagger>
 
         {/* Mockup celular */}
-        <div className="md:col-span-6 md:order-2 order-1 flex justify-center">
+        <Reveal className="md:col-span-6 md:order-2 order-1 flex justify-center">
           <div className="relative">
             <div className="relative w-[280px] md:w-[320px] aspect-[9/19] bg-[color:var(--ink)] rounded-[3rem] p-3 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.35)]">
               <div className="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-[color:var(--ink)] rounded-b-2xl z-10" />
@@ -106,7 +109,7 @@ export function AuraMemories() {
               <div className="text-[7px] tracking-editorial uppercase text-[color:var(--stone)] text-center mt-1">Scan</div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

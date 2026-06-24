@@ -1,25 +1,26 @@
 import heroBox from "@/assets/hero-box-new.jpg";
 import { KeyIcon } from "./AuraMark";
+import { Stagger, RevealItem, Reveal } from "./Reveal";
 
 export function Hero() {
   return (
     <section id="top" className="relative pt-28 pb-20 md:pt-40 md:pb-32 overflow-hidden">
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 grid md:grid-cols-12 gap-10 items-end">
-        <div className="md:col-span-7 relative">
-          <div className="flex items-center gap-3 text-xs tracking-editorial uppercase mb-8">
+        <Stagger className="md:col-span-7 relative" stagger={0.12}>
+          <RevealItem className="flex items-center gap-3 text-xs tracking-editorial uppercase mb-8">
             <span className="h-px w-10 bg-[color:var(--ink)]" />
             <span>Aura Box — Edição Atual</span>
-          </div>
-          <h1 className="font-display text-[14vw] md:text-[9vw] leading-[0.88] tracking-tight text-balance">
+          </RevealItem>
+          <RevealItem as="h1" className="font-display text-[14vw] md:text-[9vw] leading-[0.88] tracking-tight text-balance">
             Uma Nova
             <span className="italic font-light"> Forma </span>
             de Presentear.
-          </h1>
-          <p className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center whitespace-pre-line">
+          </RevealItem>
+          <RevealItem as="p" className="mt-10 max-w-md text-[color:var(--stone)] text-base leading-relaxed text-center whitespace-pre-line">
             Criada para impressionar. Pensada nos detalhes. {"\n"}
             Feita para conectar.
-          </p>
-          <div className="mt-10 flex items-center gap-6">
+          </RevealItem>
+          <RevealItem className="mt-10 flex items-center gap-6">
             <a
               href="#boxes"
               className="group inline-flex items-center gap-3 bg-[color:var(--ink)] text-[color:var(--bone)] px-7 py-4 text-xs tracking-editorial uppercase hover:bg-[color:var(--stone)] transition-colors"
@@ -30,10 +31,10 @@ export function Hero() {
             <a href="#manifesto" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
               Manifesto
             </a>
-          </div>
-        </div>
+          </RevealItem>
+        </Stagger>
 
-        <div className="md:col-span-5 relative">
+        <Reveal className="md:col-span-5 relative" y={40} duration={1.1}>
           <div className="absolute -top-10 -left-10 text-[color:var(--ink)]/80">
             <KeyIcon className="w-8 h-16 animate-key" />
           </div>
@@ -50,7 +51,7 @@ export function Hero() {
             <span>{"\n"}</span>
             <span>BRASÍLIA — BR</span>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       {/* marquee */}
