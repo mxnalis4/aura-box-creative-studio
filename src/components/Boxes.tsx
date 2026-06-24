@@ -1,4 +1,5 @@
 import { BoxFeature } from "./BoxFeature";
+import { Stagger, RevealItem } from "./Reveal";
 import spicyAsset from "@/assets/vibe-spicy.png.asset.json";
 const spicy = spicyAsset.url;
 import peaceAsset from "@/assets/vibe-peace.png.asset.json";
@@ -10,17 +11,17 @@ import zen from "@/assets/vibe-zen.jpg";
 export function Boxes() {
   return (
     <div id="boxes">
-      <div className="bg-[color:var(--bone)] py-20 text-center">
-        <div className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— A coleção</div>
-        <h2 className="mt-6 font-display text-5xl md:text-7xl leading-none">
+      <Stagger className="bg-[color:var(--bone)] py-20 text-center" stagger={0.12}>
+        <RevealItem className="text-xs tracking-editorial uppercase text-[color:var(--stone)]">— A coleção</RevealItem>
+        <RevealItem as="h2" className="mt-6 font-display text-5xl md:text-7xl leading-none">
           Transforme Presentes
           <span className="italic"> em Experiencias.</span>
-        </h2>
-        <p className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6">
+        </RevealItem>
+        <RevealItem as="p" className="mt-6 max-w-lg mx-auto text-[color:var(--stone)] px-6">
           Cada box guarda uma aura única, uma intenção especial e uma experiência
           a ser vivida. Escolha a sensação que deseja despertar.
-        </p>
-      </div>
+        </RevealItem>
+      </Stagger>
 
       <BoxFeature
         box={{
