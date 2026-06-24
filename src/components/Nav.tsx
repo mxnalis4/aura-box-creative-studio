@@ -9,7 +9,7 @@ export function Nav() {
         <Link to="/" className="text-2xl"><AuraMark /></Link>
         <div className="flex items-center gap-5">
           <Link to="/aura-memories" className="text-xs tracking-editorial uppercase opacity-70 hover:opacity-100 hidden md:inline">
-            Aura Memory
+            AURA MEMORY
           </Link>
           <a href="#boxes" className="text-xs tracking-editorial uppercase border-b border-[color:var(--ink)] pb-0.5">
             Descobrir
