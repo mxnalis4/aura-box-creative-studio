@@ -109,7 +109,7 @@ export function AuraMemories() {
               <div className="text-[7px] tracking-editorial uppercase text-[color:var(--stone)] text-center mt-1">Scan</div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
