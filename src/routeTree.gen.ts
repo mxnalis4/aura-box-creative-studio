@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
 import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authenticated/admin/memories'
 
@@ -60,6 +61,11 @@ const AuthenticatedMemoriesIndexRoute =
     path: '/memories/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedMemoriesNewRoute =
   AuthenticatedMemoriesNewRouteImport.update({
     id: '/memories/new',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/memories/': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -89,10 +96,10 @@ export interface FileRoutesByTo {
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
-  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/memories': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRoutesById {
@@ -106,6 +113,7 @@ export interface FileRoutesById {
   '/m/$slug': typeof MSlugRoute
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/_authenticated/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/memories/': typeof AuthenticatedMemoriesIndexRoute
 }
 export interface FileRouteTypes {
@@ -119,6 +127,7 @@ export interface FileRouteTypes {
     | '/m/$slug'
     | '/admin/memories'
     | '/memories/new'
+    | '/admin/'
     | '/memories/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -126,10 +135,10 @@ export interface FileRouteTypes {
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
-    | '/admin'
     | '/m/$slug'
     | '/admin/memories'
     | '/memories/new'
+    | '/admin'
     | '/memories'
   id:
     | '__root__'
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/m/$slug'
     | '/_authenticated/admin/memories'
     | '/_authenticated/memories/new'
+    | '/_authenticated/admin/'
     | '/_authenticated/memories/'
   fileRoutesById: FileRoutesById
 }
@@ -212,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMemoriesIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/memories/new': {
       id: '/_authenticated/memories/new'
       path: '/memories/new'
@@ -231,11 +248,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminMemoriesRoute: typeof AuthenticatedAdminMemoriesRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminMemoriesRoute: AuthenticatedAdminMemoriesRoute,
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
