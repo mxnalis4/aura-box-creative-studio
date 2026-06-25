@@ -150,9 +150,10 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
     const { data: memory, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, created_at",
+        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, status, created_at",
       )
       .eq("slug", data.slug)
+      .eq("status", "active")
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!memory) return null;
