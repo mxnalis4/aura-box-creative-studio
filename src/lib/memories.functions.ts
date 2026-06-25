@@ -171,25 +171,27 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
     };
   });
 
+async function assertAdmin(userId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: roleRow } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!roleRow) throw new Error("Acesso negado.");
+  return supabaseAdmin;
+}
+
 export const listAllMemoriesAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { userId } = context;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    // Admin check using service role (has_role is no longer callable via API).
-    const { data: roleRow } = await supabaseAdmin
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!roleRow) throw new Error("Acesso negado.");
+    const supabaseAdmin = await assertAdmin(context.userId);
 
     const { data, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "id, slug, recipient_name, memory_title, qr_code_url, created_at, order_id, user_id, profiles:profiles!aura_memories_user_id_fkey(email, full_name)",
+        "id, slug, recipient_name, memory_title, qr_code_url, created_at, order_id, user_id, status, view_count, profiles:profiles!aura_memories_user_id_fkey(email, full_name)",
       )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -201,4 +203,125 @@ export const listAllMemoriesAdmin = createServerFn({ method: "GET" })
       })),
     );
     return signed;
+  });
+
+export const getAdminDashboardStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const [{ data: memories }, { count: ordersCount }] = await Promise.all([
+      supabaseAdmin.from("aura_memories").select("id, status, view_count, order_id"),
+      supabaseAdmin.from("orders").select("id", { count: "exact", head: true }),
+    ]);
+    const rows = memories ?? [];
+    const total = rows.length;
+    const active = rows.filter((r) => r.status === "active").length;
+    const disabled = rows.filter((r) => r.status === "disabled").length;
+    const totalViews = rows.reduce((s, r) => s + (r.view_count ?? 0), 0);
+    const linkedOrders = new Set(rows.map((r) => r.order_id)).size;
+    return { total, active, disabled, totalViews, linkedOrders, totalOrders: ordersCount ?? 0 };
+  });
+
+export const updateMemoryAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        recipient_name: z.string().min(1).max(100).optional(),
+        memory_title: z.string().min(1).max(120).optional(),
+        message: z.string().min(1).max(800).optional(),
+        spotify_url: z.string().max(500).nullable().optional(),
+        status: z.enum(["active", "disabled"]).optional(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { id, ...patch } = data;
+    const { error } = await supabaseAdmin.from("aura_memories").update(patch).eq("id", id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteMemoryAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const supabaseAdmin = await assertAdmin(context.userId);
+    const { error } = await supabaseAdmin.from("aura_memories").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ───── Auto-save: backup remoto do rascunho ─────
+
+const draftDataSchema = z.object({
+  step: z.number().int().min(1).max(5),
+  recipientName: z.string().max(100).default(""),
+  memoryTitle: z.string().max(120).default(""),
+  message: z.string().max(800).default(""),
+  spotifyUrl: z.string().max(500).default(""),
+  photos: z
+    .array(
+      z.object({
+        id: z.string().max(64),
+        url: z.string().url().max(1000),
+        path: z.string().max(500),
+        name: z.string().max(200),
+      }),
+    )
+    .max(5)
+    .default([]),
+});
+
+export const upsertMemoryDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) =>
+    z.object({ orderId: z.string().uuid(), data: draftDataSchema }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { error } = await supabase.from("memory_drafts").upsert(
+      { user_id: userId, order_id: data.orderId, data: data.data, updated_at: new Date().toISOString() },
+      { onConflict: "user_id,order_id" },
+    );
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const getMemoryDraft = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: row } = await supabase
+      .from("memory_drafts")
+      .select("data, updated_at")
+      .eq("user_id", userId)
+      .eq("order_id", data.orderId)
+      .maybeSingle();
+    return row ?? null;
+  });
+
+export const deleteMemoryDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ orderId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await supabase
+      .from("memory_drafts")
+      .delete()
+      .eq("user_id", userId)
+      .eq("order_id", data.orderId);
+    return { ok: true };
+  });
+
+// Contagem pública de visualizações (chamada pela página /m/$slug).
+export const incrementMemoryView = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ slug: z.string().min(1).max(50) }).parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("increment_memory_view", { _slug: data.slug });
+    return { ok: true };
   });
