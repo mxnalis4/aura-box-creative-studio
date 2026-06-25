@@ -15,6 +15,7 @@ import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
 import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
 import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authenticated/admin/memories'
@@ -48,6 +49,11 @@ const MSlugRoute = MSlugRouteImport.update({
   path: '/m/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMemoriesIndexRoute =
   AuthenticatedMemoriesIndexRouteImport.update({
     id: '/memories/',
@@ -62,9 +68,9 @@ const AuthenticatedMemoriesNewRoute =
   } as any)
 const AuthenticatedAdminMemoriesRoute =
   AuthenticatedAdminMemoriesRouteImport.update({
-    id: '/admin/memories',
-    path: '/admin/memories',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/memories',
+    path: '/memories',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/_authenticated/memories/new': typeof AuthenticatedMemoriesNewRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/admin'
     | '/m/$slug'
     | '/admin/memories'
     | '/memories/new'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/admin'
     | '/m/$slug'
     | '/admin/memories'
     | '/memories/new'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/_authenticated/admin'
     | '/m/$slug'
     | '/_authenticated/admin/memories'
     | '/_authenticated/memories/new'
@@ -186,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/memories/': {
       id: '/_authenticated/memories/'
       path: '/memories'
@@ -202,22 +221,36 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/admin/memories': {
       id: '/_authenticated/admin/memories'
-      path: '/admin/memories'
+      path: '/memories'
       fullPath: '/admin/memories'
       preLoaderRoute: typeof AuthenticatedAdminMemoriesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
   }
 }
 
-interface AuthenticatedRouteRouteChildren {
+interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminMemoriesRoute: typeof AuthenticatedAdminMemoriesRoute
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminMemoriesRoute: AuthenticatedAdminMemoriesRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedMemoriesNewRoute: typeof AuthenticatedMemoriesNewRoute
   AuthenticatedMemoriesIndexRoute: typeof AuthenticatedMemoriesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminMemoriesRoute: AuthenticatedAdminMemoriesRoute,
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedMemoriesNewRoute: AuthenticatedMemoriesNewRoute,
   AuthenticatedMemoriesIndexRoute: AuthenticatedMemoriesIndexRoute,
 }
