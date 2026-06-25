@@ -27,8 +27,10 @@ export type Database = {
           recipient_name: string
           slug: string
           spotify_url: string | null
+          status: string
           updated_at: string
           user_id: string
+          view_count: number
         }
         Insert: {
           cover_photo?: string | null
@@ -42,8 +44,10 @@ export type Database = {
           recipient_name: string
           slug: string
           spotify_url?: string | null
+          status?: string
           updated_at?: string
           user_id: string
+          view_count?: number
         }
         Update: {
           cover_photo?: string | null
@@ -57,8 +61,10 @@ export type Database = {
           recipient_name?: string
           slug?: string
           spotify_url?: string | null
+          status?: string
           updated_at?: string
           user_id?: string
+          view_count?: number
         }
         Relationships: [
           {
@@ -69,6 +75,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      memory_drafts: {
+        Row: {
+          created_at: string
+          data: Json
+          order_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          order_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          order_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       orders: {
         Row: {
@@ -151,6 +181,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_memory_view: { Args: { _slug: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

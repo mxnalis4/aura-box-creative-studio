@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useState } from "react";
-import { getMemoryBySlug } from "@/lib/memories.functions";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getMemoryBySlug, incrementMemoryView } from "@/lib/memories.functions";
 import { getMusicInfo } from "@/lib/music-url";
 
 export const Route = createFileRoute("/m/$slug")({
@@ -44,6 +45,15 @@ function MemoryPage() {
   const [embedFailed, setEmbedFailed] = useState(false);
   const gallery = (memory.gallery_photos as string[]) ?? [];
   const music = memory.spotify_url ? getMusicInfo(memory.spotify_url) : null;
+  const trackView = useServerFn(incrementMemoryView);
+
+  useEffect(() => {
+    const key = `viewed-${memory.slug}`;
+    if (typeof window === "undefined") return;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    trackView({ data: { slug: memory.slug } }).catch(() => {});
+  }, [memory.slug, trackView]);
 
   if (!opened) {
     return (

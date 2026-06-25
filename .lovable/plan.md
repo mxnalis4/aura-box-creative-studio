@@ -1,99 +1,94 @@
-# Fluxo completo Aura — Memories + Checkout + Curadoria
+# Plano — Painel Admin + Auto-Save
 
-Esse plano tem 3 frentes que vamos entregar numa rodada só. Estado atual: o backend de Memories já existe parcialmente (tabelas `aura_memories` + `orders`, função `createMemory` com QR code, página pública `/m/$slug`, painel admin esqueleto). Falta conectar tudo e o pagamento.
-
----
-
-## Frente 1 — Aura Memories ponta a ponta
-
-### Fluxo do usuário (cliente final)
-```text
-/aura-memories (formulário público, sem login)
-        │  Continuar →
-        ▼
-Login rápido / cadastro (e-mail + Google)
-        │
-        ▼
-Salva no banco + upload fotos + gera slug + gera QR PNG
-        │
-        ▼
-Tela "Memória pronta": preview + QR code + link /m/[slug] + botão baixar QR
-```
-
-### O que vou implementar
-- Reescrever `src/routes/aura-memories.tsx` para coletar todos os campos com `react-hook-form` + `zod` (nome, título, mensagem, fotos, Spotify, data).
-- Form público pré-preenche, mas no Continuar pede login (modal) → ao logar, chama `createMemory` server fn.
-- Upload das fotos pro bucket privado `aura-memories/{userId}/photos/{nanoid}.jpg` antes de submeter; passar URLs no payload.
-- Após sucesso: tela editorial mostrando QR + link copiar + botão "Baixar QR em PDF" (uso `jspdf` no client).
-- `/m/$slug` já existe — vou polir o visual da "abertura" (efeito reveal + galeria masonry + player Spotify).
-- Adicionar `/memories/[slug]/preview` para o cliente ver antes de finalizar.
-
-### Painel admin (você)
-- `/admin/memories` lista todas com: data, destinatário, cliente (e-mail), status, preview, **botão Baixar QR (PNG)** e **botão Baixar Kit de Impressão (PDF A6)** com QR + nome destinatário + URL.
-- Filtro por data, busca por nome destinatário/cliente, contagem total.
-- Para acessar, você precisa estar marcado como `admin` em `user_roles` — vou te orientar a rodar 1 SQL pra promover seu usuário.
+Dois blocos grandes. Quero confirmar antes de codar porque mexe em schema, rotas e fluxo.
 
 ---
 
-## Frente 2 — Stripe (Lovable Payments) nos botões "Comprar"
+## Bloco 1 — Painel Admin `/admin`
 
-### Decisão técnica
-- Stripe (Lovable Payments seamless) — **não Paddle** (Paddle não cobre produto físico no BR).
-- Modo: tax calculation only (`automatic_tax: { enabled: true }`) — Stripe calcula imposto, você fica responsável por emissão fiscal/NF.
-- 4 produtos criados via `batch_create_product` após enable: Spicy / Peace / Gym / Zen Box.
+**Estado atual:** já existe `/admin/memories` (lista + busca + PDF do kit). Vou expandi-lo, não recriar.
 
-### Fluxo de compra
-```text
-Home /boxes → clica "Comprar" em uma box
-        ▼
-Server fn createCheckout (cria Stripe Checkout Session)
-        ▼
-Stripe Checkout hospedado (cartão, Pix, boleto, Apple/Google Pay)
-        ▼
-Webhook /api/public/webhooks/stripe → cria order com status='paid'
-        ▼
-Redireciona /pedido/sucesso?order=xxx
-        │
-        ▼
-CTA: "Crie a Aura Memory deste presente" → leva pra /aura-memories pré-vinculado ao order_id
-```
+**O que muda no banco (migration):**
+- Adicionar em `aura_memories`:
+  - `status text not null default 'active'` (`active` | `disabled`)
+  - `view_count int not null default 0`
+- Função `increment_memory_view(slug)` (SECURITY DEFINER) chamada pela página pública `/m/$slug` para contar visualizações.
+- Policies: admin já cobre via `has_role`. Adicionar `UPDATE/DELETE` para admin (já existe). Página pública só lê se `status='active'`.
 
-### O que vou implementar
-- Botão "Comprar" em cada `BoxFeature` chama server fn.
-- Webhook verifica assinatura, insere `orders`.
-- Página `/pedido/sucesso` com CTA editorial para criar a memória.
-- Liga o `orderId` ao `createMemory` automaticamente.
+**Rotas novas / atualizadas:**
+- `/_authenticated/admin/index.tsx` — **Dashboard** com cards:
+  - Total de páginas criadas
+  - Total ativas / desativadas
+  - Total de visualizações (soma de `view_count`)
+  - Total de pedidos vinculados
+- `/_authenticated/admin/memories.tsx` (existente) — adicionar colunas Status + Visualizações e ações:
+  - Visualizar (já tem)
+  - **Editar** → `/_authenticated/admin/memories/$id/edit.tsx` (reaproveita o wizard em modo edição)
+  - **Desativar / Reativar** (toggle `status`)
+  - **Excluir** (confirm + delete)
+  - **Baixar QR** (já existe via PDF; adiciono download .png direto)
+- Busca já existe (nome, título, email). Adiciono busca por **ID/slug**.
+- Nav: link "Admin" no topo apenas para `has_role('admin')`.
 
-### Ação sua (necessária — não consigo fazer por você)
-1. Aprovar o tool `enable_stripe_payments` (vai abrir formulário pedindo nome/email/dados do negócio).
-2. Depois eu crio os 4 produtos com preços que **você me passar agora ou depois** (ex: Spicy R$ 189, Peace R$ 169, Gym R$ 199, Zen R$ 229 — só exemplos).
+**Server fns novas em `src/lib/memories.functions.ts`:**
+- `getAdminDashboardStats`
+- `updateMemoryAdmin({ id, patch })`
+- `deleteMemoryAdmin({ id })`
+- `incrementMemoryView({ slug })` (pública, rate-limited por IP via simples upsert)
 
----
-
-## Frente 3 — Botão flutuante WhatsApp (curadoria)
-
-- Componente `WhatsAppFloat.tsx` global no `__root.tsx`.
-- Ícone minimalista (não verde berrante — vou usar variant editorial: círculo bone/ink com ícone fino), canto inferior direito.
-- Hover revela tooltip "Falar com a curadoria".
-- Abre `https://wa.me/55XXXXXXXXXXX?text=Olá, gostaria de conversar sobre uma Aura Box`.
-- Aparece após 800ms de scroll (não atrapalha o hero).
-
-### Ação sua
-- Me passa o **número de WhatsApp** com DDD (ex: `5511999999999`). Sem ele coloco um placeholder.
+**URL pública:** mantém `/m/$slug` (já implementado, mais curto que `/memory/slug`). Posso trocar para `/memory/$slug` se quiser — confirmar.
 
 ---
 
-## Resumo de arquivos
-**Novos:** `src/lib/checkout.functions.ts`, `src/routes/api/public/webhooks/stripe.ts`, `src/routes/pedido.sucesso.tsx`, `src/components/WhatsAppFloat.tsx`, `src/components/MemorySuccess.tsx`.
-**Editados:** `src/routes/aura-memories.tsx`, `src/routes/m.$slug.tsx`, `src/components/BoxFeature.tsx`, `src/routes/__root.tsx`, `src/routes/_authenticated/admin/memories.tsx`, `src/routes/_authenticated/memories/index.tsx`.
+## Bloco 2 — Auto-Save do formulário
+
+**Problema:** hoje só existe `memory-draft.ts` em `sessionStorage` para passar dados do form público pro wizard logado. Foto, etapa atual e progresso não persistem.
+
+**Solução em camadas:**
+
+### 2a. LocalStorage (instantâneo, offline)
+- Novo `src/lib/memory-autosave.ts`:
+  - Salva a cada keystroke (debounce 400ms): `recipientName`, `memoryTitle`, `message`, `spotifyUrl`, `step`, `photos[]` (apenas URLs já upadas — File não serializa).
+  - Chave por usuário: `aura-memory-draft-{userId}-{orderId}`.
+- Ao abrir `/memories/new`, se existir rascunho com idade < 30 dias, mostrar modal:
+  > "Encontramos um rascunho salvo da sua Aura Memory."
+  > [Continuar de onde parei] [Começar novamente]
+
+### 2b. Upload imediato das fotos
+- Hoje as fotos só são upadas no submit final. Mudança: assim que o usuário seleciona foto na etapa 4, faz upload pro bucket `aura-memories` em `{userId}/drafts/{orderId}/...` e guarda a URL no rascunho.
+- Indicador de progresso por foto.
+- Ao submeter, as URLs já existem — submit só cria registro em `aura_memories`.
+- Limpeza: fotos órfãs do draft removidas após 7 dias (cron simples ou no próximo login).
+
+### 2c. Backup no Supabase (draft persistente entre devices)
+- Nova tabela `memory_drafts`:
+  - `user_id` (PK junto com `order_id`)
+  - `order_id`
+  - `data jsonb` (todos os campos do form + step)
+  - `updated_at`
+- Server fn `upsertMemoryDraft` chamada com debounce 5s.
+- Server fn `getMemoryDraft({ orderId })` consultada ao abrir o wizard. Se draft remoto > local → usa remoto.
+- Limpado automaticamente quando a memória é criada.
+
+### 2d. UX
+- Indicador discreto no topo: "Salvo agora" / "Salvando…" / "Offline — salvo localmente".
+- Funciona sem conexão (localStorage) e sincroniza ao voltar.
 
 ---
 
-## O que preciso de você antes de começar
+## Detalhes técnicos
 
-1. ✅ Confirmar: pode habilitar **Stripe** agora? (vai abrir formulário)
-2. 💰 Preços das 4 boxes (ou autorizo eu colocar valores sugeridos e você ajusta depois?)
-3. 📱 Número de WhatsApp da curadoria
-4. 👤 E-mail da sua conta no app (pra eu te promover a admin via SQL)
+- Migration única para: campos novos em `aura_memories`, tabela `memory_drafts` (com GRANTs + RLS), função `increment_memory_view`, função `has_role` admin já existe.
+- `/m/$slug` passa a respeitar `status='active'` (404 se desativada) e chama `incrementMemoryView` em mount (uma vez por sessão via sessionStorage).
+- Edição admin reaproveita componentes do wizard num modo `edit`.
 
-Pode responder em 1 mensagem só com tudo. Depois eu executo as 3 frentes em sequência.
+---
+
+## Perguntas rápidas antes de codar
+
+1. **URL pública:** manter `/m/{slug}` ou mudar para `/memory/{slug}` como no exemplo?
+2. **Desativar página:** quando admin desativa, mostrar 404 ou uma página tipo "esta memória está temporariamente indisponível"?
+3. **Limite de fotos no draft:** mantém 5 (limite atual) ou aumentar?
+4. **"Total de páginas visualizadas":** quer contagem total de views (somatório) ou contagem distinta de páginas que receberam ≥1 view?
+
+Posso ir codando com defaults sensatos (`/m/{slug}`, 404 quando desativada, 5 fotos, somatório de views) se preferir não responder — só me confirma "pode ir" que eu mando ver.
