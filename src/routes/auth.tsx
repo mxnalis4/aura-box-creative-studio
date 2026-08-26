@@ -78,6 +78,16 @@ function AuthPage() {
     });
   }, [navigate, redirect]);
 
+  // Entra automaticamente quando a sessão chega (link do e-mail aberto em outra aba).
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        navigate({ to: redirect });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [navigate, redirect]);
+
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
