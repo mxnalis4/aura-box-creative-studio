@@ -93,9 +93,15 @@ export const createMemory = createServerFn({ method: "POST" })
         spotify_url: data.spotifyUrl || null,
         cover_photo: data.coverPhoto || null,
         gallery_photos: data.galleryPhotos,
+        photo_captions: data.photoCaptions,
+        surprise_message: data.surpriseMessage || null,
+        final_message: data.finalMessage || null,
+        music_title: data.musicTitle || null,
+        music_artist: data.musicArtist || null,
         slug,
         qr_code_url: qrPath,
       })
+
       .select()
       .single();
     if (insErr) throw new Error(insErr.message);
