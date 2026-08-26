@@ -280,6 +280,11 @@ const draftDataSchema = z.object({
   memoryTitle: z.string().max(120).default(""),
   message: z.string().max(800).default(""),
   spotifyUrl: z.string().max(500).default(""),
+  musicTitle: z.string().max(120).default(""),
+  musicArtist: z.string().max(120).default(""),
+  surpriseMessage: z.string().max(800).default(""),
+  finalMessage: z.string().max(400).default(""),
+  captions: z.array(z.string().max(200)).max(5).default([]),
   photos: z
     .array(
       z.object({
