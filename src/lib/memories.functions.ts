@@ -162,7 +162,7 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
     const { data: memory, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, status, created_at",
+        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, photo_captions, surprise_message, final_message, music_title, music_artist, slug, status, created_at",
       )
       .eq("slug", data.slug)
       .eq("status", "active")
@@ -176,12 +176,17 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
           (memory.gallery_photos as string[]).map((u) => signMaybe(supabaseAdmin, u)),
         )
       : [];
+    const captions = Array.isArray(memory.photo_captions)
+      ? (memory.photo_captions as string[]).map((c) => (typeof c === "string" ? c : ""))
+      : [];
 
     return {
       ...memory,
       cover_photo: cover,
       gallery_photos: gallery.filter(Boolean) as string[],
+      photo_captions: captions,
     };
+
   });
 
 async function assertAdmin(userId: string) {
