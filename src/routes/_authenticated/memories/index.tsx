@@ -62,7 +62,7 @@ function MyMemoriesPage() {
                     <div className="text-xs text-[color:var(--stone)]">{new Date(o.created_at).toLocaleDateString()}</div>
                   </div>
                   <Link
-                    to="/_authenticated/memories/new"
+                    to="/memories/new"
                     search={{ orderId: o.id }}
                     className="text-xs tracking-editorial uppercase bg-[color:var(--ink)] text-[color:var(--bone)] px-5 py-3"
                   >

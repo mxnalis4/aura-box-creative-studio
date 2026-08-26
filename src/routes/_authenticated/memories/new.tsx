@@ -338,7 +338,7 @@ function WizardPage() {
 
       <div className="mx-auto max-w-xl">
         <div className="flex items-center justify-between">
-          <Link to="/_authenticated/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">← Sair</Link>
+          <Link to="/memories" className="text-xs tracking-editorial uppercase opacity-60 hover:opacity-100">← Sair</Link>
           <span className="text-[10px] tracking-editorial uppercase text-[color:var(--stone)]">
             {saveStatus === "saving" && "Salvando…"}
             {saveStatus === "saved" && "✓ Salvo automaticamente"}
