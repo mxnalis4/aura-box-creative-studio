@@ -112,7 +112,10 @@ function AuthPage() {
     setStatus("Enviando código...");
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(redirect)}`,
+      },
     });
     setStatus(null);
     if (error) {
