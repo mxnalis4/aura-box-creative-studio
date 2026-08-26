@@ -78,6 +78,16 @@ function AuthPage() {
     });
   }, [navigate, redirect]);
 
+  // Entra automaticamente quando a sessão chega (link do e-mail aberto em outra aba).
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        navigate({ to: redirect });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [navigate, redirect]);
+
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
@@ -112,7 +122,10 @@ function AuthPage() {
     setStatus("Enviando código...");
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(redirect)}`,
+      },
     });
     setStatus(null);
     if (error) {
@@ -247,7 +260,8 @@ function AuthPage() {
               <form onSubmit={verify}>
                 <h1 className="mt-8 font-display text-5xl leading-none">Confira seu e-mail</h1>
                 <p className="mt-3 text-sm text-[color:var(--stone)]">
-                  Enviamos um código de acesso para {email}.
+                  Enviamos um acesso para {email}. Digite o código de 6 dígitos do e-mail — ou
+                  simplesmente toque no botão do e-mail e você entra automaticamente.
                 </p>
                 <div className="mt-10">
                   <label htmlFor="code" className="text-xs tracking-editorial uppercase">
