@@ -260,7 +260,8 @@ function AuthPage() {
               <form onSubmit={verify}>
                 <h1 className="mt-8 font-display text-5xl leading-none">Confira seu e-mail</h1>
                 <p className="mt-3 text-sm text-[color:var(--stone)]">
-                  Enviamos um código de acesso para {email}.
+                  Enviamos um acesso para {email}. Digite o código de 6 dígitos do e-mail — ou
+                  simplesmente toque no botão do e-mail e você entra automaticamente.
                 </p>
                 <div className="mt-10">
                   <label htmlFor="code" className="text-xs tracking-editorial uppercase">
