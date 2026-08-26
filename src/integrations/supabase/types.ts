@@ -18,16 +18,21 @@ export type Database = {
         Row: {
           cover_photo: string | null
           created_at: string
+          final_message: string | null
           gallery_photos: Json
           id: string
           memory_title: string
           message: string
+          music_artist: string | null
+          music_title: string | null
           order_id: string
+          photo_captions: Json
           qr_code_url: string | null
           recipient_name: string
           slug: string
           spotify_url: string | null
           status: string
+          surprise_message: string | null
           updated_at: string
           user_id: string
           view_count: number
@@ -35,16 +40,21 @@ export type Database = {
         Insert: {
           cover_photo?: string | null
           created_at?: string
+          final_message?: string | null
           gallery_photos?: Json
           id?: string
           memory_title: string
           message: string
+          music_artist?: string | null
+          music_title?: string | null
           order_id: string
+          photo_captions?: Json
           qr_code_url?: string | null
           recipient_name: string
           slug: string
           spotify_url?: string | null
           status?: string
+          surprise_message?: string | null
           updated_at?: string
           user_id: string
           view_count?: number
@@ -52,16 +62,21 @@ export type Database = {
         Update: {
           cover_photo?: string | null
           created_at?: string
+          final_message?: string | null
           gallery_photos?: Json
           id?: string
           memory_title?: string
           message?: string
+          music_artist?: string | null
+          music_title?: string | null
           order_id?: string
+          photo_captions?: Json
           qr_code_url?: string | null
           recipient_name?: string
           slug?: string
           spotify_url?: string | null
           status?: string
+          surprise_message?: string | null
           updated_at?: string
           user_id?: string
           view_count?: number
