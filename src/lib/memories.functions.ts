@@ -11,7 +11,13 @@ const memoryInput = z.object({
   spotifyUrl: z.string().url().max(500).optional().or(z.literal("")),
   coverPhoto: z.string().url().max(1000).optional(),
   galleryPhotos: z.array(z.string().url().max(1000)).max(5).default([]),
+  photoCaptions: z.array(z.string().max(200)).max(5).default([]),
+  surpriseMessage: z.string().max(800).optional().or(z.literal("")),
+  finalMessage: z.string().max(400).optional().or(z.literal("")),
+  musicTitle: z.string().max(120).optional().or(z.literal("")),
+  musicArtist: z.string().max(120).optional().or(z.literal("")),
 });
+
 
 const SIGNED_URL_TTL = 60 * 60; // 1h
 
@@ -87,9 +93,15 @@ export const createMemory = createServerFn({ method: "POST" })
         spotify_url: data.spotifyUrl || null,
         cover_photo: data.coverPhoto || null,
         gallery_photos: data.galleryPhotos,
+        photo_captions: data.photoCaptions,
+        surprise_message: data.surpriseMessage || null,
+        final_message: data.finalMessage || null,
+        music_title: data.musicTitle || null,
+        music_artist: data.musicArtist || null,
         slug,
         qr_code_url: qrPath,
       })
+
       .select()
       .single();
     if (insErr) throw new Error(insErr.message);
@@ -150,7 +162,7 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
     const { data: memory, error } = await supabaseAdmin
       .from("aura_memories")
       .select(
-        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, slug, status, created_at",
+        "recipient_name, memory_title, message, spotify_url, cover_photo, gallery_photos, photo_captions, surprise_message, final_message, music_title, music_artist, slug, status, created_at",
       )
       .eq("slug", data.slug)
       .eq("status", "active")
@@ -164,12 +176,17 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
           (memory.gallery_photos as string[]).map((u) => signMaybe(supabaseAdmin, u)),
         )
       : [];
+    const captions = Array.isArray(memory.photo_captions)
+      ? (memory.photo_captions as string[]).map((c) => (typeof c === "string" ? c : ""))
+      : [];
 
     return {
       ...memory,
       cover_photo: cover,
       gallery_photos: gallery.filter(Boolean) as string[],
+      photo_captions: captions,
     };
+
   });
 
 async function assertAdmin(userId: string) {
@@ -263,6 +280,11 @@ const draftDataSchema = z.object({
   memoryTitle: z.string().max(120).default(""),
   message: z.string().max(800).default(""),
   spotifyUrl: z.string().max(500).default(""),
+  musicTitle: z.string().max(120).default(""),
+  musicArtist: z.string().max(120).default(""),
+  surpriseMessage: z.string().max(800).default(""),
+  finalMessage: z.string().max(400).default(""),
+  captions: z.array(z.string().max(200)).max(5).default([]),
   photos: z
     .array(
       z.object({
