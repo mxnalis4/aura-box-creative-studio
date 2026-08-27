@@ -57,6 +57,11 @@ function WizardPage() {
   const [memoryTitle, setMemoryTitle] = useState("");
   const [message, setMessage] = useState("");
   const [spotifyUrl, setSpotifyUrl] = useState("");
+  const [musicTitle, setMusicTitle] = useState("");
+  const [musicArtist, setMusicArtist] = useState("");
+  const [surpriseMessage, setSurpriseMessage] = useState("");
+  const [finalMessage, setFinalMessage] = useState("");
+  const [captions, setCaptions] = useState<string[]>([]);
   const [photos, setPhotos] = useState<UploadingPhoto[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [musicEmbedFailed, setMusicEmbedFailed] = useState(false);
@@ -137,6 +142,11 @@ function WizardPage() {
     setMemoryTitle(d.memoryTitle || "");
     setMessage(d.message || "");
     setSpotifyUrl(d.spotifyUrl || "");
+    setMusicTitle(d.musicTitle || "");
+    setMusicArtist(d.musicArtist || "");
+    setSurpriseMessage(d.surpriseMessage || "");
+    setFinalMessage(d.finalMessage || "");
+    setCaptions(d.captions ?? []);
     setPhotos((d.photos ?? []).map((p) => ({ ...p })));
     setRestoreCandidate(null);
   }
@@ -157,6 +167,7 @@ function WizardPage() {
       .map(({ id, url, path, name }) => ({ id, url, path, name }));
     const draft: AutosaveDraft = {
       step, recipientName, memoryTitle, message, spotifyUrl,
+      musicTitle, musicArtist, surpriseMessage, finalMessage, captions,
       photos: persistedPhotos,
       updatedAt: Date.now(),
     };
@@ -171,7 +182,7 @@ function WizardPage() {
     return () => {
       if (remoteDebounce.current) clearTimeout(remoteDebounce.current);
     };
-  }, [step, recipientName, memoryTitle, message, spotifyUrl, photos, userId, orderId, restoreCandidate, remoteUpsert]);
+  }, [step, recipientName, memoryTitle, message, spotifyUrl, musicTitle, musicArtist, surpriseMessage, finalMessage, captions, photos, userId, orderId, restoreCandidate, remoteUpsert]);
 
   useEffect(() => setMusicEmbedFailed(false), [spotifyUrl]);
 
@@ -255,6 +266,11 @@ function WizardPage() {
           spotifyUrl,
           coverPhoto: uploaded[0],
           galleryPhotos: uploaded,
+          photoCaptions: photos.map((_, i) => captions[i] ?? ""),
+          surpriseMessage,
+          finalMessage,
+          musicTitle,
+          musicArtist,
         },
       });
       // Clean up draft
@@ -379,6 +395,17 @@ function WizardPage() {
               <p className="mt-3 text-sm text-[color:var(--stone)]">O coração da memória. Escreva com calma.</p>
               <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={800} rows={9} className="mt-6 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)] resize-none" />
               <div className="mt-2 text-xs text-[color:var(--stone)] text-right">{message.length}/800</div>
+
+              <div className="mt-10">
+                <label className="text-xs tracking-editorial uppercase">Mensagem surpresa (opcional)</label>
+                <p className="mt-2 text-xs text-[color:var(--stone)]">Fica escondida atrás de um botão “descobrir”. Se ficar vazia, não aparece.</p>
+                <textarea value={surpriseMessage} onChange={(e) => setSurpriseMessage(e.target.value)} maxLength={800} rows={4} className="mt-3 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)] resize-none" />
+              </div>
+
+              <div className="mt-8">
+                <label className="text-xs tracking-editorial uppercase">Frase final (opcional)</label>
+                <input value={finalMessage} onChange={(e) => setFinalMessage(e.target.value)} maxLength={400} placeholder="E essa é só uma das nossas memórias." className="mt-3 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)]" />
+              </div>
             </div>
           )}
 
@@ -410,6 +437,24 @@ function WizardPage() {
               </div>
               {photoError && <p className="mt-3 text-xs text-red-600">{photoError}</p>}
               <p className="mt-2 text-[11px] text-[color:var(--stone)]">{photos.length}/5 fotos</p>
+
+              {photos.length > 0 && (
+                <div className="mt-8 space-y-3">
+                  <p className="text-xs tracking-editorial uppercase">Legendas (opcional)</p>
+                  {photos.map((p, i) => (
+                    <div key={p.id} className="flex items-center gap-3">
+                      <img src={p.url} alt="" className="w-12 h-12 object-cover shrink-0 border border-[color:var(--ink)]/10" />
+                      <input
+                        value={captions[i] ?? ""}
+                        onChange={(e) => setCaptions((c) => { const n = [...c]; n[i] = e.target.value; return n; })}
+                        maxLength={200}
+                        placeholder={`Momento ${String(i + 1).padStart(2, "0")}`}
+                        className="min-w-0 flex-1 border border-[color:var(--ink)]/20 bg-transparent px-3 py-2 text-sm focus:outline-none focus:border-[color:var(--ink)]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -419,6 +464,18 @@ function WizardPage() {
               <p className="mt-3 text-sm text-[color:var(--stone)]">Cole o link de qualquer plataforma (Spotify, YouTube, Deezer, Apple Music...). Opcional.</p>
               <input value={spotifyUrl} onChange={(e) => setSpotifyUrl(e.target.value)} placeholder="https://..." className="mt-6 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)]" />
               {showMusicInvalid && <p className="mt-3 text-xs text-red-600">Insira um link válido de música.</p>}
+              {spotifyUrl.trim().length > 0 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs tracking-editorial uppercase">Nome da música</label>
+                    <input value={musicTitle} onChange={(e) => setMusicTitle(e.target.value)} maxLength={120} className="mt-2 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)]" />
+                  </div>
+                  <div>
+                    <label className="text-xs tracking-editorial uppercase">Artista</label>
+                    <input value={musicArtist} onChange={(e) => setMusicArtist(e.target.value)} maxLength={120} className="mt-2 w-full border border-[color:var(--ink)]/20 bg-transparent px-4 py-3 text-sm focus:outline-none focus:border-[color:var(--ink)]" />
+                  </div>
+                </div>
+              )}
               {musicInfo && (
                 <div className="mt-6">
                   {musicInfo.embedUrl && !musicEmbedFailed ? (

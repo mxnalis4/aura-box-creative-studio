@@ -17,6 +17,11 @@ export type AutosaveDraft = {
   memoryTitle: string;
   message: string;
   spotifyUrl: string;
+  musicTitle: string;
+  musicArtist: string;
+  surpriseMessage: string;
+  finalMessage: string;
+  captions: string[];
   photos: DraftPhoto[];
   updatedAt: number;
 };
@@ -27,6 +32,11 @@ export const EMPTY_DRAFT: AutosaveDraft = {
   memoryTitle: "",
   message: "",
   spotifyUrl: "",
+  musicTitle: "",
+  musicArtist: "",
+  surpriseMessage: "",
+  finalMessage: "",
+  captions: [],
   photos: [],
   updatedAt: 0,
 };
