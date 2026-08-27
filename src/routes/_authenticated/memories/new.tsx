@@ -57,6 +57,11 @@ function WizardPage() {
   const [memoryTitle, setMemoryTitle] = useState("");
   const [message, setMessage] = useState("");
   const [spotifyUrl, setSpotifyUrl] = useState("");
+  const [musicTitle, setMusicTitle] = useState("");
+  const [musicArtist, setMusicArtist] = useState("");
+  const [surpriseMessage, setSurpriseMessage] = useState("");
+  const [finalMessage, setFinalMessage] = useState("");
+  const [captions, setCaptions] = useState<string[]>([]);
   const [photos, setPhotos] = useState<UploadingPhoto[]>([]);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [musicEmbedFailed, setMusicEmbedFailed] = useState(false);
@@ -137,6 +142,11 @@ function WizardPage() {
     setMemoryTitle(d.memoryTitle || "");
     setMessage(d.message || "");
     setSpotifyUrl(d.spotifyUrl || "");
+    setMusicTitle(d.musicTitle || "");
+    setMusicArtist(d.musicArtist || "");
+    setSurpriseMessage(d.surpriseMessage || "");
+    setFinalMessage(d.finalMessage || "");
+    setCaptions(d.captions ?? []);
     setPhotos((d.photos ?? []).map((p) => ({ ...p })));
     setRestoreCandidate(null);
   }
@@ -157,6 +167,7 @@ function WizardPage() {
       .map(({ id, url, path, name }) => ({ id, url, path, name }));
     const draft: AutosaveDraft = {
       step, recipientName, memoryTitle, message, spotifyUrl,
+      musicTitle, musicArtist, surpriseMessage, finalMessage, captions,
       photos: persistedPhotos,
       updatedAt: Date.now(),
     };
@@ -171,7 +182,7 @@ function WizardPage() {
     return () => {
       if (remoteDebounce.current) clearTimeout(remoteDebounce.current);
     };
-  }, [step, recipientName, memoryTitle, message, spotifyUrl, photos, userId, orderId, restoreCandidate, remoteUpsert]);
+  }, [step, recipientName, memoryTitle, message, spotifyUrl, musicTitle, musicArtist, surpriseMessage, finalMessage, captions, photos, userId, orderId, restoreCandidate, remoteUpsert]);
 
   useEffect(() => setMusicEmbedFailed(false), [spotifyUrl]);
 
@@ -255,6 +266,11 @@ function WizardPage() {
           spotifyUrl,
           coverPhoto: uploaded[0],
           galleryPhotos: uploaded,
+          photoCaptions: photos.map((_, i) => captions[i] ?? ""),
+          surpriseMessage,
+          finalMessage,
+          musicTitle,
+          musicArtist,
         },
       });
       // Clean up draft
