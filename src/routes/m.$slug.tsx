@@ -78,9 +78,6 @@ function MemoryPage() {
   const music = memory.spotify_url ? getMusicInfo(memory.spotify_url) : null;
   const surprise = memory.surprise_message?.trim();
   const finalMessage = memory.final_message?.trim();
-  const storyMoments = gallery
-    .map((url, i) => ({ url, caption: captions[i]?.trim() ?? "" }))
-    .filter((m) => m.caption.length > 0);
 
   useEffect(() => {
     const key = `viewed-${memory.slug}`;
@@ -92,32 +89,32 @@ function MemoryPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[color:var(--bone)] text-[color:var(--ink)]">
-      <Ambient />
+      <Ambient intensity={opened ? 1.4 : 1} />
 
       <AnimatePresence mode="wait">
         {!opened ? (
           <motion.section
             key="hero"
-            exit={{ opacity: 0, scale: 1.04, filter: "blur(6px)" }}
+            exit={{ opacity: 0, scale: 1.06, filter: "blur(8px)" }}
             transition={{ duration: 0.9, ease: EASE }}
             className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-6 text-center"
           >
             {memory.cover_photo && (
               <motion.div
-                initial={{ opacity: 0, scale: 1.08 }}
-                animate={{ opacity: 0.18, scale: 1 }}
-                transition={{ duration: 1.6, ease: EASE }}
+                initial={{ opacity: 0, scale: 1.1 }}
+                animate={{ opacity: 0.16, scale: 1 }}
+                transition={{ duration: 2, ease: EASE }}
                 className="pointer-events-none absolute inset-0"
               >
                 <img src={memory.cover_photo} alt="" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-[color:var(--bone)]/50" />
+                <div className="absolute inset-0 bg-[color:var(--bone)]/55 backdrop-blur-[2px]" />
               </motion.div>
             )}
 
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: EASE }}
+              transition={{ duration: 0.9, ease: EASE }}
               className="relative"
             >
               <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
@@ -129,10 +126,21 @@ function MemoryPage() {
               <p className="mt-6 text-xs uppercase tracking-[0.35em] text-[color:var(--stone)]">
                 para {memory.recipient_name}
               </p>
+              {memory.message && (
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
+                  className="mx-auto mt-10 max-w-md text-pretty font-display text-base italic leading-relaxed text-[color:var(--ink)]/75 line-clamp-3"
+                >
+                  {memory.message}
+                </motion.p>
+              )}
 
               <motion.button
                 onClick={() => setOpened(true)}
-                whileTap={{ scale: 0.97 }}
+                whileTap={{ scale: 0.96 }}
+                whileHover={{ letterSpacing: "0.42em" }}
                 animate={{ opacity: [0.75, 1, 0.75] }}
                 transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
                 className="mt-14 inline-flex items-center gap-3 border-b border-[color:var(--ink)]/40 pb-2 text-[11px] uppercase tracking-[0.35em]"
@@ -144,12 +152,12 @@ function MemoryPage() {
         ) : (
           <motion.main
             key="memory"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, ease: EASE }}
+            initial={{ opacity: 0, y: 40, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 1.1, ease: EASE }}
             className="relative z-10 pb-40"
           >
-            <section className="mx-auto max-w-2xl px-6 pt-24 text-center">
+            <section className="mx-auto max-w-2xl px-6 pt-28 text-center">
               <Reveal>
                 <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
                   — Aura Memory
@@ -158,7 +166,7 @@ function MemoryPage() {
                   {memory.memory_title}
                 </h2>
                 <p className="mt-4 text-xs uppercase tracking-[0.3em] text-[color:var(--stone)]">
-                  {memory.recipient_name}
+                  para {memory.recipient_name}
                 </p>
               </Reveal>
 
@@ -177,29 +185,6 @@ function MemoryPage() {
               </div>
             )}
 
-            {storyMoments.length > 0 && (
-              <section className="mx-auto mt-32 max-w-xl space-y-28 px-6">
-                {storyMoments.map((m, i) => (
-                  <Reveal key={m.url}>
-                    <figure>
-                      <img
-                        src={m.url}
-                        alt={m.caption}
-                        className="w-full object-cover"
-                        loading="lazy"
-                      />
-                      <figcaption className="mt-5 flex items-baseline gap-4">
-                        <span className="text-[10px] tabular-nums tracking-[0.3em] text-[color:var(--stone)]">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <p className="font-display text-lg italic leading-relaxed">{m.caption}</p>
-                      </figcaption>
-                    </figure>
-                  </Reveal>
-                ))}
-              </section>
-            )}
-
             {surprise && (
               <section className="mx-auto mt-32 max-w-xl px-6 text-center">
                 <Reveal>
@@ -211,22 +196,31 @@ function MemoryPage() {
                       <motion.button
                         key="btn"
                         onClick={() => setSurpriseOpen(true)}
-                        exit={{ opacity: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        whileTap={{ scale: 0.96 }}
                         transition={{ duration: 0.25 }}
                         className="mt-8 inline-flex items-center gap-3 border border-[color:var(--ink)]/25 px-8 py-4 text-[11px] uppercase tracking-[0.35em] transition-colors duration-300 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)]"
                       >
                         <span>♡</span> descobrir
                       </motion.button>
                     ) : (
-                      <motion.p
+                      <motion.div
                         key="msg"
-                        initial={{ opacity: 0, height: 0, y: 10 }}
-                        animate={{ opacity: 1, height: "auto", y: 0 }}
-                        transition={{ duration: 0.6, ease: EASE }}
-                        className="mt-10 overflow-hidden whitespace-pre-wrap text-pretty font-display text-xl italic leading-relaxed"
+                        initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        transition={{ duration: 0.9, ease: EASE }}
+                        className="mt-10"
                       >
-                        {surprise}
-                      </motion.p>
+                        <motion.span
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.7, ease: EASE }}
+                          className="mx-auto mb-8 block h-px w-24 origin-center bg-[color:var(--ink)]/30"
+                        />
+                        <p className="whitespace-pre-wrap text-pretty font-display text-xl italic leading-relaxed">
+                          {surprise}
+                        </p>
+                      </motion.div>
                     )}
                   </AnimatePresence>
                 </Reveal>
@@ -234,13 +228,11 @@ function MemoryPage() {
             )}
 
             <section className="mx-auto mt-36 max-w-xl px-6 text-center">
-              {finalMessage && (
-                <Reveal>
-                  <p className="text-balance font-display text-2xl italic leading-relaxed">
-                    {finalMessage}
-                  </p>
-                </Reveal>
-              )}
+              <Reveal>
+                <p className="text-balance font-display text-2xl italic leading-relaxed">
+                  {finalMessage || "E essa é só uma das nossas memórias."}
+                </p>
+              </Reveal>
               <Reveal delay={0.1}>
                 <div className="mt-20 border-t border-[color:var(--ink)]/10 pt-10">
                   <div className="text-[10px] uppercase tracking-[0.45em]">Aura Memory</div>
@@ -260,6 +252,7 @@ function MemoryPage() {
           title={memory.music_title}
           artist={memory.music_artist}
           cover={memory.cover_photo}
+          autoStart
         />
       )}
     </div>
