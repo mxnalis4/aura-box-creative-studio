@@ -105,11 +105,11 @@ export function PhotoCarousel({ photos, captions = [] }: Props) {
       }}
       tabIndex={0}
     >
-      <div className="relative mx-auto h-[26rem] w-full max-w-5xl overflow-hidden sm:h-[34rem]">
+      <div className="relative mx-auto h-[28rem] w-full max-w-5xl overflow-visible py-6 sm:h-[36rem]">
         {slides.map(({ url, caption, i }) => {
           const d = offsetOf(i);
           const abs = Math.abs(d);
-          if (abs > 2) return null;
+          if (abs > 1) return null;
           const active = d === 0;
 
           return (
