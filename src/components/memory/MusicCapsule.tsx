@@ -7,9 +7,11 @@ type Props = {
   title?: string | null;
   artist?: string | null;
   cover?: string | null;
-  /** Sobe para true no momento em que o usuário abre a memória (gesto real). */
+  /** true no momento em que o usuário abre a memória (gesto real). */
   autoStart?: boolean;
 };
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** Acrescenta autoplay ao embed quando a origem suporta. */
 function withAutoplay(url: string) {
@@ -21,7 +23,11 @@ function withAutoplay(url: string) {
       u.searchParams.set("rel", "0");
     }
     if (u.hostname.includes("spotify.com")) u.searchParams.set("autoplay", "1");
-    if (u.hostname.includes("soundcloud.com")) u.searchParams.set("auto_play", "true");
+    if (u.hostname.includes("soundcloud.com")) {
+      u.searchParams.set("auto_play", "true");
+      u.searchParams.set("hide_related", "true");
+      u.searchParams.set("show_comments", "false");
+    }
     if (u.hostname.includes("deezer.com")) u.searchParams.set("autoplay", "true");
     return u.toString();
   } catch {
@@ -29,9 +35,15 @@ function withAutoplay(url: string) {
   }
 }
 
+function embedHeight(url: string) {
+  if (url.includes("youtube.com")) return 158;
+  if (url.includes("soundcloud.com")) return 120;
+  return 152; // spotify / deezer / apple
+}
+
 export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) {
   const [open, setOpen] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [hint, setHint] = useState(false);
   const label = (title?.trim() || music.platform || "Música").trim();
   const sub = artist?.trim() || "";
   const src = useMemo(
@@ -39,115 +51,140 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
     [music.embedUrl],
   );
 
+  // Ao abrir a memória, o player se apresenta sozinho (uma única vez)
+  // — o embed oficial fica visível para o toque de play do usuário.
   useEffect(() => {
-    if (autoStart && src) setPlaying(true);
+    if (!autoStart) return;
+    const t = window.setTimeout(() => {
+      if (src) setOpen(true);
+      setHint(true);
+    }, 1100);
+    return () => window.clearTimeout(t);
   }, [autoStart, src]);
+
+  useEffect(() => {
+    if (!hint) return;
+    const t = window.setTimeout(() => setHint(false), 6000);
+    return () => window.clearTimeout(t);
+  }, [hint]);
+
+  const active = open && !!src;
 
   return (
     <div
-      className="fixed right-3 z-50 print:hidden sm:right-6"
-      style={{ top: "calc(env(safe-area-inset-top, 0px) + 0.85rem)" }}
+      className="fixed right-4 z-50 print:hidden sm:right-8"
+      style={{ top: "calc(env(safe-area-inset-top, 0px) + 1.15rem)" }}
     >
-      {/* Reprodução interna: sem interface externa visível. */}
-      {playing && src && (
-        <iframe
-          title="Trilha desta memória"
-          src={src}
-          allow="autoplay; encrypted-media; clipboard-write; picture-in-picture"
-          className="pointer-events-none absolute h-px w-px opacity-0"
-          aria-hidden
-          tabIndex={-1}
-        />
-      )}
-
       <div className="flex justify-end">
         <AnimatePresence mode="wait" initial={false}>
           {!open ? (
             <motion.button
               key="capsule"
               onClick={() => setOpen(true)}
-              aria-label={`Música: ${label}`}
-              initial={{ opacity: 0, y: -12, scale: 0.94 }}
+              aria-label={`Ouvir a música: ${label}`}
+              initial={{ opacity: 0, y: -16, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.94 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="flex max-w-[52vw] items-center gap-2 rounded-full border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/85 px-3.5 py-2 shadow-[0_8px_28px_-14px_rgba(0,0,0,0.5)] backdrop-blur-md"
+              transition={{ duration: 0.5, ease: EASE }}
+              className="relative flex max-w-[62vw] items-center gap-2.5 rounded-full bg-[color:var(--ink)] px-4 py-2.5 text-[color:var(--bone)] shadow-[0_14px_36px_-12px_rgba(0,0,0,0.6)]"
             >
               <motion.span
-                className="text-[11px] opacity-70"
-                animate={playing ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-                transition={{ duration: 1.6, repeat: playing ? Infinity : 0 }}
-              >
-                ♫
-              </motion.span>
-              <span className="min-w-0 truncate text-[10px] uppercase tracking-[0.18em]">
+                className="pointer-events-none absolute inset-0 rounded-full border border-[color:var(--ink)]/40"
+                animate={{ scale: [1, 1.35], opacity: [0.5, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
+              />
+              <span className="flex h-4 items-end gap-[2px]" aria-hidden>
+                {[0, 1, 2, 3].map((i) => (
+                  <motion.span
+                    key={i}
+                    className="w-[2px] rounded-full bg-[color:var(--bone)]"
+                    animate={{ height: [4, 13, 6, 11, 4] }}
+                    transition={{ duration: 1.4, delay: i * 0.12, repeat: Infinity }}
+                  />
+                ))}
+              </span>
+              <span className="min-w-0 truncate text-[10px] uppercase tracking-[0.22em]">
                 {label}
               </span>
             </motion.button>
           ) : (
             <motion.div
               key="card"
-              initial={{ opacity: 0, x: 24, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 18, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[min(20rem,86vw)] origin-top-right rounded-2xl border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/95 p-4 shadow-[0_18px_50px_-22px_rgba(0,0,0,0.55)] backdrop-blur-md"
+              initial={{ opacity: 0, y: -10, x: 18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 18, scale: 0.95 }}
+              transition={{ duration: 0.42, ease: EASE }}
+              className="w-[min(21rem,88vw)] origin-top-right rounded-2xl border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/96 p-4 shadow-[0_22px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md"
             >
               <div className="flex items-center gap-3">
                 {cover && (
-                  <img src={cover} alt="" className="h-12 w-12 shrink-0 rounded-md object-cover" />
+                  <img src={cover} alt="" className="h-11 w-11 shrink-0 rounded-md object-cover" />
                 )}
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate font-display text-base leading-tight">{label}</div>
-                  {sub && (
+                  {sub ? (
                     <div className="truncate text-[11px] text-[color:var(--stone)]">{sub}</div>
+                  ) : (
+                    <div className="text-[10px] uppercase tracking-[0.2em] text-[color:var(--stone)]">
+                      trilha desta memória
+                    </div>
                   )}
                 </div>
                 <button
                   onClick={() => setOpen(false)}
                   aria-label="Recolher player"
-                  className="shrink-0 px-1 text-xs opacity-50 hover:opacity-100"
+                  className="shrink-0 px-1 text-xs opacity-50 transition-opacity hover:opacity-100"
                 >
                   ×
                 </button>
               </div>
 
-              <div className="mt-4 flex items-center gap-3">
-                <button
-                  onClick={() => setPlaying((p) => !p)}
-                  aria-label={playing ? "Pausar música" : "Tocar música"}
-                  disabled={!src}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--ink)] text-[color:var(--bone)] text-xs transition-transform duration-200 hover:scale-105 disabled:opacity-30"
+              {src ? (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="mt-3 overflow-hidden rounded-xl"
                 >
-                  {playing ? "❚❚" : "▶"}
-                </button>
-
-                <div className="flex h-6 flex-1 items-end gap-[3px]" aria-hidden>
-                  {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                    <motion.span
-                      key={i}
-                      className="w-[2px] bg-[color:var(--ink)]/70"
-                      animate={playing ? { height: [4, 16, 7, 13, 4] } : { height: 3 }}
-                      transition={
-                        playing
-                          ? { duration: 1.2, delay: i * 0.09, repeat: Infinity }
-                          : { duration: 0.3 }
-                      }
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {!src && (
-                <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-[color:var(--stone)]">
-                  trilha desta memória
-                </p>
+                  <iframe
+                    title={`Tocar ${label}`}
+                    src={src}
+                    height={embedHeight(src)}
+                    allow="autoplay; encrypted-media; clipboard-write; picture-in-picture"
+                    loading="lazy"
+                    className="w-full rounded-xl border-0"
+                  />
+                </motion.div>
+              ) : (
+                <a
+                  href={music.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="mt-4 flex items-center justify-center rounded-full border border-[color:var(--ink)]/25 px-4 py-3 text-[10px] uppercase tracking-[0.28em] transition-colors duration-300 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)]"
+                >
+                  ouvir {music.platform ? `no ${music.platform}` : "a música"}
+                </a>
               )}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      <AnimatePresence>
+        {hint && active && (
+          <motion.p
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="mt-2 text-right text-[9px] uppercase tracking-[0.28em] text-[color:var(--stone)]"
+          >
+            toque no play ♫
+          </motion.p>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
