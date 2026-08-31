@@ -28,11 +28,11 @@ function Polaroid({
 }) {
   return (
     <div
-      className="bg-[#FBF9F6] p-3 pb-12 sm:p-4 sm:pb-16"
+      className="flex flex-col bg-[#FBF9F6] p-3 pb-6 sm:p-4 sm:pb-8"
       style={{
         boxShadow: isActive
-          ? "0 30px 60px -24px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.08)"
-          : "0 14px 30px -18px rgba(0,0,0,0.35)",
+          ? "0 30px 60px -24px rgba(0,0,0,0.42), 0 2px 6px rgba(0,0,0,0.08)"
+          : "0 14px 30px -18px rgba(0,0,0,0.32)",
       }}
     >
       <div className="relative overflow-hidden bg-[color:var(--sand)]">
@@ -45,11 +45,13 @@ function Polaroid({
           className="w-full aspect-[4/5] object-cover"
         />
       </div>
-      {caption ? (
-        <p className="mt-3 px-1 text-center font-display text-[13px] italic leading-snug text-[color:var(--ink)]/75 sm:text-sm">
-          {caption}
-        </p>
-      ) : null}
+      <div className="flex min-h-[3.25rem] w-full items-center justify-center px-2 pt-4 sm:min-h-[4rem] sm:pt-5">
+        {caption ? (
+          <p className="w-full break-words text-center font-display text-[13px] italic leading-snug text-[color:var(--ink)]/75 sm:text-sm">
+            {caption}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -103,11 +105,11 @@ export function PhotoCarousel({ photos, captions = [] }: Props) {
       }}
       tabIndex={0}
     >
-      <div className="relative mx-auto h-[26rem] w-full max-w-5xl overflow-hidden sm:h-[34rem]">
+      <div className="relative mx-auto h-[28rem] w-full max-w-5xl overflow-visible py-6 sm:h-[36rem]">
         {slides.map(({ url, caption, i }) => {
           const d = offsetOf(i);
           const abs = Math.abs(d);
-          if (abs > 2) return null;
+          if (abs > 1) return null;
           const active = d === 0;
 
           return (
