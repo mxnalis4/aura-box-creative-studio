@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { getMemoryBySlug, incrementMemoryView } from "@/lib/memories.functions";
 import { getMusicInfo } from "@/lib/music-url";
 import { PhotoCarousel } from "@/components/memory/PhotoCarousel";
+import { ScratchReveal } from "@/components/memory/ScratchReveal";
+
 import { MusicCapsule } from "@/components/memory/MusicCapsule";
 import { Ambient } from "@/components/memory/Ambient";
 
