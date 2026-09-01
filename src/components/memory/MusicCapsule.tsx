@@ -116,31 +116,46 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
               animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 18, scale: 0.95 }}
               transition={{ duration: 0.42, ease: EASE }}
-              className="w-[min(21rem,88vw)] origin-top-right rounded-2xl border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/96 p-4 shadow-[0_22px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md"
+              className="relative w-[min(21rem,88vw)] origin-top-right rounded-2xl border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/96 p-4 shadow-[0_22px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md"
             >
-              <div className="flex items-center gap-3">
-                {/* disco de vinil girando */}
-                <motion.div
-                  className="relative h-11 w-11 shrink-0 rounded-full bg-[color:var(--ink)]"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-                  aria-hidden
-                >
-                  <span className="absolute inset-[3px] rounded-full border border-[color:var(--bone)]/15" />
-                  <span className="absolute inset-[6px] rounded-full border border-[color:var(--bone)]/10" />
-                  {cover ? (
-                    <img
-                      src={cover}
-                      alt=""
-                      className="absolute inset-[13px] rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="absolute inset-[13px] rounded-full bg-[color:var(--bone)]/85" />
-                  )}
-                  <span className="absolute left-1/2 top-1/2 h-[3px] w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--ink)]" />
-                </motion.div>
+              {/* disco de vinil girando — canto superior direito */}
+              <motion.div
+                className="absolute right-3 top-3 h-9 w-9 rounded-full bg-[color:var(--ink)] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.45)]"
+                animate={{ rotate: 360 }}
+                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+                aria-hidden
+              >
+                <span className="absolute inset-[2px] rounded-full border border-[color:var(--bone)]/12" />
+                <span className="absolute inset-[5px] rounded-full border border-[color:var(--bone)]/8" />
+                <span className="absolute left-1/2 top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[color:var(--bone)]/25 bg-[color:var(--bone)]/90" />
+                <span className="absolute left-1/2 top-1/2 h-[3px] w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--ink)]" />
+              </motion.div>
 
-                <div className="min-w-0 flex-1 text-left">
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Recolher player"
+                className="absolute right-[3.25rem] top-3 px-1 text-xs opacity-50 transition-opacity hover:opacity-100"
+              >
+                ×
+              </button>
+
+              <div className="flex items-start gap-3 pr-14">
+                {/* capa quadrada e estática */}
+                <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[color:var(--ink)]/5">
+                  {cover ? (
+                    <img src={cover} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-[color:var(--stone)]">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+                        <path d="M9 18V5l12-2v13" />
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="16" r="3" />
+                      </svg>
+                    </span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1 pt-0.5 text-left">
                   <div className="truncate font-display text-base leading-tight">{label}</div>
                   {sub ? (
                     <div className="truncate text-[11px] text-[color:var(--stone)]">{sub}</div>
@@ -150,13 +165,6 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
                     </div>
                   )}
                 </div>
-                <button
-                  onClick={() => setOpen(false)}
-                  aria-label="Recolher player"
-                  className="shrink-0 px-1 text-xs opacity-50 transition-opacity hover:opacity-100"
-                >
-                  ×
-                </button>
               </div>
 
               {src ? (
