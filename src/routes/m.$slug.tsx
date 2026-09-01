@@ -206,44 +206,14 @@ function MemoryPage() {
             {surprise && (
               <section className="mx-auto mt-32 max-w-xl px-6 text-center">
                 <Reveal>
-                  <p className="font-display text-2xl italic">
-                    tem uma coisa que ainda não te contei...
+                  <p className="text-[11px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
+                    descobrir
                   </p>
-                  <AnimatePresence initial={false} mode="wait">
-                    {!surpriseOpen ? (
-                      <motion.button
-                        key="btn"
-                        onClick={() => setSurpriseOpen(true)}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        whileTap={{ scale: 0.96 }}
-                        transition={{ duration: 0.25 }}
-                        className="mt-8 inline-flex items-center gap-3 border border-[color:var(--ink)]/25 px-8 py-4 text-[11px] uppercase tracking-[0.35em] transition-colors duration-300 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)]"
-                      >
-                        <span>♡</span> descobrir
-                      </motion.button>
-                    ) : (
-                      <motion.div
-                        key="msg"
-                        initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                        transition={{ duration: 0.9, ease: EASE }}
-                        className="mt-10"
-                      >
-                        <motion.span
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: 0.7, ease: EASE }}
-                          className="mx-auto mb-8 block h-px w-24 origin-center bg-[color:var(--ink)]/30"
-                        />
-                        <p className="whitespace-pre-wrap text-pretty font-display text-xl italic leading-relaxed">
-                          {surprise}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <ScratchReveal message={surprise} />
                 </Reveal>
               </section>
             )}
+
 
             <section className="mx-auto mt-36 max-w-xl px-6 text-center">
               <Reveal>
