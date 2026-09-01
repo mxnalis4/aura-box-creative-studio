@@ -119,9 +119,27 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
               className="w-[min(21rem,88vw)] origin-top-right rounded-2xl border border-[color:var(--ink)]/12 bg-[color:var(--bone)]/96 p-4 shadow-[0_22px_60px_-24px_rgba(0,0,0,0.6)] backdrop-blur-md"
             >
               <div className="flex items-center gap-3">
-                {cover && (
-                  <img src={cover} alt="" className="h-11 w-11 shrink-0 rounded-md object-cover" />
-                )}
+                {/* disco de vinil girando */}
+                <motion.div
+                  className="relative h-11 w-11 shrink-0 rounded-full bg-[color:var(--ink)]"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                  aria-hidden
+                >
+                  <span className="absolute inset-[3px] rounded-full border border-[color:var(--bone)]/15" />
+                  <span className="absolute inset-[6px] rounded-full border border-[color:var(--bone)]/10" />
+                  {cover ? (
+                    <img
+                      src={cover}
+                      alt=""
+                      className="absolute inset-[13px] rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="absolute inset-[13px] rounded-full bg-[color:var(--bone)]/85" />
+                  )}
+                  <span className="absolute left-1/2 top-1/2 h-[3px] w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--ink)]" />
+                </motion.div>
+
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate font-display text-base leading-tight">{label}</div>
                   {sub ? (
