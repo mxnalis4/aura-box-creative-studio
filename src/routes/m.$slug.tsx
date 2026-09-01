@@ -102,6 +102,20 @@ function MemoryPage() {
             transition={{ duration: 0.7, ease: EASE }}
             className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-6 text-center"
           >
+            {memory.cover_photo && (
+              <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <motion.img
+                  src={memory.cover_photo}
+                  alt=""
+                  initial={{ scale: 1.12, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 0.22 }}
+                  transition={{ duration: 2.2, ease: EASE }}
+                  className="h-full w-full object-cover blur-[10px]"
+                />
+                <div className="absolute inset-0 bg-[color:var(--bone)]/55" />
+              </div>
+            )}
+
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -112,15 +126,29 @@ function MemoryPage() {
                 — Aura Memory
               </div>
 
+              <h1 className="mt-8 text-balance font-display text-4xl leading-[1.05] sm:text-6xl">
+                {memory.memory_title}
+              </h1>
+
+              <p className="mt-6 text-[11px] uppercase tracking-[0.35em] text-[color:var(--stone)]">
+                para {memory.recipient_name}
+              </p>
+
+              {memory.message && (
+                <p className="mt-10 max-w-md text-pretty font-display text-base italic leading-relaxed text-[color:var(--ink)]/85 sm:text-lg">
+                  {memory.message}
+                </p>
+              )}
+
               <motion.button
                 onClick={() => {
                   if (unlocking) return;
                   setUnlocking(true);
-                  window.setTimeout(() => setOpened(true), 620);
+                  window.setTimeout(() => setOpened(true), 900);
                 }}
                 whileTap={{ scale: 0.97 }}
                 aria-label="Abrir minha memória"
-                className="group mt-24 flex flex-col items-center gap-8 px-10 py-6"
+                className="group mt-16 flex flex-col items-center gap-7 px-10 py-4"
               >
                 <motion.span
                   animate={
@@ -130,7 +158,7 @@ function MemoryPage() {
                   }
                   transition={
                     unlocking
-                      ? { duration: 0.6, ease: EASE }
+                      ? { duration: 0.7, ease: EASE }
                       : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
                   }
                   className="border-b border-[color:var(--ink)]/40 pb-2 text-[11px] uppercase tracking-[0.35em]"
@@ -138,36 +166,64 @@ function MemoryPage() {
                   abrir minha memória
                 </motion.span>
 
-                <motion.span
-                  className="block"
-                  animate={
-                    unlocking
-                      ? { rotate: 90, scale: 1.12, opacity: 0 }
-                      : { rotate: 0, scale: 1, opacity: 0.85 }
-                  }
-                  transition={{ duration: 0.6, ease: EASE }}
-                >
-                  <svg
-                    width="26"
-                    height="40"
-                    viewBox="0 0 26 40"
+                {/* fechadura — inspirada no logo Aura */}
+                <span className="relative block h-16 w-16">
+                  {/* halo pulsante */}
+                  <motion.span
+                    className="absolute inset-0 rounded-full border border-[color:var(--ink)]/25"
+                    animate={
+                      unlocking
+                        ? { scale: [1, 1.8], opacity: [0.6, 0] }
+                        : { scale: [1, 1.25, 1], opacity: [0.35, 0, 0.35] }
+                    }
+                    transition={{
+                      duration: unlocking ? 0.9 : 3,
+                      repeat: unlocking ? 0 : Infinity,
+                      ease: "easeOut",
+                    }}
+                  />
+                  {/* anel externo girando ao destravar */}
+                  <motion.span
+                    className="absolute inset-1 rounded-full border border-dashed border-[color:var(--ink)]/30"
+                    animate={unlocking ? { rotate: 300, opacity: 0 } : { rotate: 0, opacity: 1 }}
+                    transition={{ duration: 0.9, ease: EASE }}
+                  />
+                  {/* fechadura */}
+                  <motion.svg
+                    viewBox="0 0 40 40"
                     fill="none"
                     aria-hidden="true"
-                    className="text-[color:var(--ink)]"
+                    className="absolute inset-0 h-full w-full text-[color:var(--ink)]"
+                    animate={
+                      unlocking
+                        ? { scale: [1, 0.9, 1.35], opacity: [1, 1, 0] }
+                        : { scale: 1, opacity: 0.9 }
+                    }
+                    transition={{ duration: 0.9, ease: EASE }}
                   >
-                    <circle cx="13" cy="13" r="7.2" stroke="currentColor" strokeWidth="1" />
-                    <path
-                      d="M10.4 19.6 8.6 30.2h8.8l-1.8-10.6"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      strokeLinejoin="round"
+                    <circle cx="20" cy="20" r="14" stroke="currentColor" strokeWidth="0.8" opacity="0.35" />
+                    <motion.path
+                      d="M20 12.5a4.2 4.2 0 0 1 2.4 7.65l1.55 6.6a1 1 0 0 1-.97 1.25h-5.96a1 1 0 0 1-.97-1.25l1.55-6.6A4.2 4.2 0 0 1 20 12.5Z"
+                      fill="currentColor"
+                      animate={unlocking ? { y: [0, 1.5, -2] } : { y: 0 }}
+                      transition={{ duration: 0.9, ease: EASE }}
                     />
-                    <path d="M4 36.5h18" stroke="currentColor" strokeWidth="0.6" opacity="0.4" />
-                  </svg>
-                </motion.span>
+                  </motion.svg>
+                  {/* luz saindo da fechadura */}
+                  <motion.span
+                    className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--ink)]"
+                    animate={
+                      unlocking
+                        ? { scale: [0, 3, 60], opacity: [0, 0.25, 0.05] }
+                        : { scale: 0, opacity: 0 }
+                    }
+                    transition={{ duration: 0.95, ease: EASE }}
+                  />
+                </span>
               </motion.button>
             </motion.div>
           </motion.section>
+
 
         ) : (
           <motion.main
