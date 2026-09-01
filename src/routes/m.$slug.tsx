@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { getMemoryBySlug, incrementMemoryView } from "@/lib/memories.functions";
 import { getMusicInfo } from "@/lib/music-url";
 import { PhotoCarousel } from "@/components/memory/PhotoCarousel";
+import { ScratchReveal } from "@/components/memory/ScratchReveal";
+
 import { MusicCapsule } from "@/components/memory/MusicCapsule";
 import { Ambient } from "@/components/memory/Ambient";
 
@@ -70,7 +72,8 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 function MemoryPage() {
   const { memory } = Route.useLoaderData();
   const [opened, setOpened] = useState(false);
-  const [surpriseOpen, setSurpriseOpen] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+
   const trackView = useServerFn(incrementMemoryView);
 
   const gallery = (memory.gallery_photos as string[]) ?? [];
@@ -95,60 +98,77 @@ function MemoryPage() {
         {!opened ? (
           <motion.section
             key="hero"
-            exit={{ opacity: 0, scale: 1.06, filter: "blur(8px)" }}
-            transition={{ duration: 0.9, ease: EASE }}
+            exit={{ opacity: 0, scale: 1.04, filter: "blur(8px)" }}
+            transition={{ duration: 0.7, ease: EASE }}
             className="relative z-10 flex min-h-[100svh] flex-col items-center justify-center px-6 text-center"
           >
-            {memory.cover_photo && (
-              <motion.div
-                initial={{ opacity: 0, scale: 1.1 }}
-                animate={{ opacity: 0.16, scale: 1 }}
-                transition={{ duration: 2, ease: EASE }}
-                className="pointer-events-none absolute inset-0"
-              >
-                <img src={memory.cover_photo} alt="" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-[color:var(--bone)]/55 backdrop-blur-[2px]" />
-              </motion.div>
-            )}
-
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE }}
-              className="relative"
+              className="relative flex flex-col items-center"
             >
               <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
                 — Aura Memory
               </div>
-              <h1 className="mt-8 max-w-3xl text-balance font-display text-4xl leading-[1.05] sm:text-6xl">
-                {memory.memory_title}
-              </h1>
-              <p className="mt-6 text-xs uppercase tracking-[0.35em] text-[color:var(--stone)]">
-                para {memory.recipient_name}
-              </p>
-              {memory.message && (
-                <motion.p
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
-                  className="mx-auto mt-10 max-w-md text-pretty font-display text-base italic leading-relaxed text-[color:var(--ink)]/75 line-clamp-3"
-                >
-                  {memory.message}
-                </motion.p>
-              )}
 
               <motion.button
-                onClick={() => setOpened(true)}
-                whileTap={{ scale: 0.96 }}
-                whileHover={{ letterSpacing: "0.42em" }}
-                animate={{ opacity: [0.75, 1, 0.75] }}
-                transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-                className="mt-14 inline-flex items-center gap-3 border-b border-[color:var(--ink)]/40 pb-2 text-[11px] uppercase tracking-[0.35em]"
+                onClick={() => {
+                  if (unlocking) return;
+                  setUnlocking(true);
+                  window.setTimeout(() => setOpened(true), 620);
+                }}
+                whileTap={{ scale: 0.97 }}
+                aria-label="Abrir minha memória"
+                className="group mt-24 flex flex-col items-center gap-8 px-10 py-6"
               >
-                <span>✦</span> abrir minha memória
+                <motion.span
+                  animate={
+                    unlocking
+                      ? { letterSpacing: "0.5em", opacity: 1 }
+                      : { opacity: [0.7, 1, 0.7] }
+                  }
+                  transition={
+                    unlocking
+                      ? { duration: 0.6, ease: EASE }
+                      : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
+                  }
+                  className="border-b border-[color:var(--ink)]/40 pb-2 text-[11px] uppercase tracking-[0.35em]"
+                >
+                  abrir minha memória
+                </motion.span>
+
+                <motion.span
+                  className="block"
+                  animate={
+                    unlocking
+                      ? { rotate: 90, scale: 1.12, opacity: 0 }
+                      : { rotate: 0, scale: 1, opacity: 0.85 }
+                  }
+                  transition={{ duration: 0.6, ease: EASE }}
+                >
+                  <svg
+                    width="26"
+                    height="40"
+                    viewBox="0 0 26 40"
+                    fill="none"
+                    aria-hidden="true"
+                    className="text-[color:var(--ink)]"
+                  >
+                    <circle cx="13" cy="13" r="7.2" stroke="currentColor" strokeWidth="1" />
+                    <path
+                      d="M10.4 19.6 8.6 30.2h8.8l-1.8-10.6"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M4 36.5h18" stroke="currentColor" strokeWidth="0.6" opacity="0.4" />
+                  </svg>
+                </motion.span>
               </motion.button>
             </motion.div>
           </motion.section>
+
         ) : (
           <motion.main
             key="memory"
@@ -188,44 +208,14 @@ function MemoryPage() {
             {surprise && (
               <section className="mx-auto mt-32 max-w-xl px-6 text-center">
                 <Reveal>
-                  <p className="font-display text-2xl italic">
-                    tem uma coisa que ainda não te contei...
+                  <p className="text-[11px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
+                    descobrir
                   </p>
-                  <AnimatePresence initial={false} mode="wait">
-                    {!surpriseOpen ? (
-                      <motion.button
-                        key="btn"
-                        onClick={() => setSurpriseOpen(true)}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        whileTap={{ scale: 0.96 }}
-                        transition={{ duration: 0.25 }}
-                        className="mt-8 inline-flex items-center gap-3 border border-[color:var(--ink)]/25 px-8 py-4 text-[11px] uppercase tracking-[0.35em] transition-colors duration-300 hover:bg-[color:var(--ink)] hover:text-[color:var(--bone)]"
-                      >
-                        <span>♡</span> descobrir
-                      </motion.button>
-                    ) : (
-                      <motion.div
-                        key="msg"
-                        initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                        transition={{ duration: 0.9, ease: EASE }}
-                        className="mt-10"
-                      >
-                        <motion.span
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: 0.7, ease: EASE }}
-                          className="mx-auto mb-8 block h-px w-24 origin-center bg-[color:var(--ink)]/30"
-                        />
-                        <p className="whitespace-pre-wrap text-pretty font-display text-xl italic leading-relaxed">
-                          {surprise}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <ScratchReveal message={surprise} />
                 </Reveal>
               </section>
             )}
+
 
             <section className="mx-auto mt-36 max-w-xl px-6 text-center">
               <Reveal>
