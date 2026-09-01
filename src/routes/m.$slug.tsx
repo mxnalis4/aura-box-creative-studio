@@ -70,7 +70,8 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 function MemoryPage() {
   const { memory } = Route.useLoaderData();
   const [opened, setOpened] = useState(false);
-  const [surpriseOpen, setSurpriseOpen] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+
   const trackView = useServerFn(incrementMemoryView);
 
   const gallery = (memory.gallery_photos as string[]) ?? [];
