@@ -22,7 +22,7 @@ export const Route = createFileRoute("/m/$slug")({
     const m = loaderData?.memory;
     if (!m) return { meta: [{ title: "Aura Memory" }] };
     const title = `${m.memory_title} — para ${m.recipient_name}`;
-    const desc = "Uma memória criada com a Aura Box.";
+    const desc = "Uma Aura Memory criada com a Aura Box.";
     return {
       meta: [
         { title },
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/m/$slug")({
   notFoundComponent: () => (
     <div className="min-h-screen flex items-center justify-center px-6 text-center">
       <div>
-        <h1 className="font-display text-5xl">Memória não encontrada</h1>
+        <h1 className="font-display text-5xl">Memory não encontrada</h1>
         <p className="mt-4 text-sm text-[color:var(--stone)]">Verifique o link ou QR Code.</p>
       </div>
     </div>
@@ -253,7 +253,7 @@ function MemoryPage() {
             <section className="mx-auto mt-36 max-w-xl px-6 text-center">
               <Reveal>
                 <p className="text-balance font-display text-2xl italic leading-relaxed">
-                  {finalMessage || "E essa é só uma das nossas memórias."}
+                  {finalMessage || "E essa é só uma das nossas memories."}
                 </p>
               </Reveal>
               <Reveal delay={0.1}>

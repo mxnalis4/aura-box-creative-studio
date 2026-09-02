@@ -96,7 +96,7 @@ export function PhotoCarousel({ photos, captions = [] }: Props) {
     <section
       className="relative select-none"
       aria-roledescription="carrossel"
-      aria-label="Fotografias desta memória"
+      aria-label="Fotografias desta memory"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onKeyDown={(e) => {

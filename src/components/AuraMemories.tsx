@@ -39,7 +39,7 @@ export function AuraMemories() {
               disabled={checking}
               className="mt-10 inline-flex items-center gap-3 bg-[color:var(--ink)] text-[color:var(--bone)] px-8 py-4 text-xs tracking-editorial uppercase hover:opacity-90 transition disabled:opacity-50"
             >
-              Criar minha memória →
+              Criar minha memory →
             </button>
           </RevealItem>
 
@@ -56,7 +56,7 @@ export function AuraMemories() {
             <span className="h-px w-8 bg-[color:var(--ink)]/40" />
             <span className="flex items-center gap-2">
               <span className="inline-block w-2 h-2 rounded-full bg-[color:var(--ink)]" />
-              Memória Digital
+              Memory Digital
             </span>
           </RevealItem>
         </Stagger>
