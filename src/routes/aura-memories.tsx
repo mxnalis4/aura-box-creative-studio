@@ -77,7 +77,7 @@ function AuraMemoriesPage() {
                 className="group relative inline-flex items-center gap-4 px-14 py-5 bg-[color:var(--ink)] text-[color:var(--bone)] text-[10px] tracking-[0.4em] uppercase overflow-hidden transition-all duration-500 hover:gap-6 disabled:opacity-50"
               >
                 <span className="relative z-10">
-                  {loading ? "Preparando…" : "Começar memória"}
+                  {loading ? "Preparando…" : "Começar memory"}
                 </span>
                 <span className="relative z-10 transition-transform duration-500 group-hover:translate-x-1">
                   →
@@ -85,7 +85,7 @@ function AuraMemoriesPage() {
                 <span className="absolute inset-0 bg-[color:var(--stone)] -translate-x-full group-hover:translate-x-0 transition-transform duration-700" />
               </button>
               <p className="text-[10px] tracking-editorial uppercase opacity-50 text-center max-w-xs">
-                Você criará uma conta para guardar a memória com segurança.
+                Você criará uma conta para guardar a memory com segurança.
               </p>
             </div>
           </div>
