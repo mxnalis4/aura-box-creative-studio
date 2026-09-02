@@ -120,13 +120,20 @@ function MemoryPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: EASE }}
-              className="relative flex flex-col items-center"
+              className="relative flex w-full flex-col items-center"
             >
-              <div className="text-[10px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
+              <img
+                src={logoAsset.url}
+                alt="Aura Box"
+                className="h-auto w-28 select-none opacity-90 sm:w-32"
+                draggable={false}
+              />
+
+              <div className="mt-8 text-[10px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
                 — Aura Memory
               </div>
 
-              <h1 className="mt-8 text-balance font-display text-4xl leading-[1.05] sm:text-6xl">
+              <h1 className="mt-7 max-w-3xl text-balance font-display text-[2rem] leading-[1.08] sm:text-6xl">
                 {memory.memory_title}
               </h1>
 
@@ -134,90 +141,58 @@ function MemoryPage() {
                 para {memory.recipient_name}
               </p>
 
-              {memory.message && (
-                <p className="mt-10 max-w-md text-pretty font-display text-base italic leading-relaxed text-[color:var(--ink)]/85 sm:text-lg">
-                  {memory.message}
-                </p>
-              )}
-
               <motion.button
                 onClick={() => {
                   if (unlocking) return;
                   setUnlocking(true);
-                  window.setTimeout(() => setOpened(true), 900);
+                  window.setTimeout(() => setOpened(true), 1100);
                 }}
-                whileTap={{ scale: 0.97 }}
-                aria-label="Abrir minha memória"
-                className="group mt-16 flex flex-col items-center gap-7 px-10 py-4"
+                whileTap={{ scale: 0.98 }}
+                aria-label="Abrir memory"
+                className="group mt-14 flex flex-col items-center gap-8 px-8 py-4"
               >
                 <motion.span
-                  animate={
-                    unlocking
-                      ? { letterSpacing: "0.5em", opacity: 1 }
-                      : { opacity: [0.7, 1, 0.7] }
-                  }
+                  animate={{ opacity: unlocking ? 0.35 : [0.7, 1, 0.7] }}
                   transition={
                     unlocking
-                      ? { duration: 0.7, ease: EASE }
+                      ? { duration: 0.6, ease: EASE }
                       : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
                   }
                   className="border-b border-[color:var(--ink)]/40 pb-2 text-[11px] uppercase tracking-[0.35em]"
                 >
-                  abrir minha memória
+                  abrir memory
                 </motion.span>
 
-                {/* fechadura — inspirada no logo Aura */}
-                <span className="relative block h-16 w-16">
-                  {/* halo pulsante */}
+                {/* disco de vinil com entrada de chave */}
+                <span className="relative block h-40 w-40 sm:h-48 sm:w-48">
                   <motion.span
-                    className="absolute inset-0 rounded-full border border-[color:var(--ink)]/25"
+                    className="absolute inset-2 rounded-full border border-[color:var(--ink)]/15"
                     animate={
                       unlocking
-                        ? { scale: [1, 1.8], opacity: [0.6, 0] }
-                        : { scale: [1, 1.25, 1], opacity: [0.35, 0, 0.35] }
+                        ? { scale: [1, 1.5], opacity: [0.5, 0] }
+                        : { scale: [1, 1.12, 1], opacity: [0.3, 0, 0.3] }
                     }
                     transition={{
-                      duration: unlocking ? 0.9 : 3,
+                      duration: unlocking ? 1.1 : 4,
                       repeat: unlocking ? 0 : Infinity,
                       ease: "easeOut",
                     }}
                   />
-                  {/* anel externo girando ao destravar */}
-                  <motion.span
-                    className="absolute inset-1 rounded-full border border-dashed border-[color:var(--ink)]/30"
-                    animate={unlocking ? { rotate: 300, opacity: 0 } : { rotate: 0, opacity: 1 }}
-                    transition={{ duration: 0.9, ease: EASE }}
-                  />
-                  {/* fechadura */}
-                  <motion.svg
-                    viewBox="0 0 40 40"
-                    fill="none"
-                    aria-hidden="true"
-                    className="absolute inset-0 h-full w-full text-[color:var(--ink)]"
+                  <motion.img
+                    src={vinylAsset.url}
+                    alt=""
+                    draggable={false}
+                    className="absolute inset-0 h-full w-full select-none object-contain"
                     animate={
                       unlocking
-                        ? { scale: [1, 0.9, 1.35], opacity: [1, 1, 0] }
-                        : { scale: 1, opacity: 0.9 }
+                        ? { rotate: 360, scale: [1, 0.97, 1.03] }
+                        : { rotate: 0, scale: 1 }
                     }
-                    transition={{ duration: 0.9, ease: EASE }}
-                  >
-                    <circle cx="20" cy="20" r="14" stroke="currentColor" strokeWidth="0.8" opacity="0.35" />
-                    <motion.path
-                      d="M20 12.5a4.2 4.2 0 0 1 2.4 7.65l1.55 6.6a1 1 0 0 1-.97 1.25h-5.96a1 1 0 0 1-.97-1.25l1.55-6.6A4.2 4.2 0 0 1 20 12.5Z"
-                      fill="currentColor"
-                      animate={unlocking ? { y: [0, 1.5, -2] } : { y: 0 }}
-                      transition={{ duration: 0.9, ease: EASE }}
-                    />
-                  </motion.svg>
-                  {/* luz saindo da fechadura */}
-                  <motion.span
-                    className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--ink)]"
-                    animate={
+                    transition={
                       unlocking
-                        ? { scale: [0, 3, 60], opacity: [0, 0.25, 0.05] }
-                        : { scale: 0, opacity: 0 }
+                        ? { duration: 1.6, ease: [0.16, 1, 0.3, 1] }
+                        : { duration: 0.8, ease: EASE }
                     }
-                    transition={{ duration: 0.95, ease: EASE }}
                   />
                 </span>
               </motion.button>
