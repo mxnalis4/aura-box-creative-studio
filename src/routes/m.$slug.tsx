@@ -165,14 +165,14 @@ function MemoryPage() {
                   abrir memory
                 </motion.span>
 
-                {/* disco de vinil com entrada de chave */}
-                <span className="relative block h-40 w-40 sm:h-48 sm:w-48">
+                {/* entrada de chave */}
+                <span className="relative block h-20 w-20">
                   <motion.span
-                    className="absolute inset-2 rounded-full border border-[color:var(--ink)]/15"
+                    className="absolute inset-0 rounded-full border border-[color:var(--ink)]/15"
                     animate={
                       unlocking
-                        ? { scale: [1, 1.5], opacity: [0.5, 0] }
-                        : { scale: [1, 1.12, 1], opacity: [0.3, 0, 0.3] }
+                        ? { scale: [1, 1.6], opacity: [0.5, 0] }
+                        : { scale: [1, 1.12, 1], opacity: [0.35, 0, 0.35] }
                     }
                     transition={{
                       duration: unlocking ? 1.1 : 4,
@@ -180,22 +180,27 @@ function MemoryPage() {
                       ease: "easeOut",
                     }}
                   />
-                  <motion.img
-                    src={vinylAsset.url}
-                    alt=""
-                    draggable={false}
-                    className="absolute inset-0 h-full w-full select-none object-contain"
-                    animate={
-                      unlocking
-                        ? { rotate: 360, scale: [1, 0.97, 1.03] }
-                        : { rotate: 0, scale: 1 }
-                    }
-                    transition={
-                      unlocking
-                        ? { duration: 1.6, ease: [0.16, 1, 0.3, 1] }
-                        : { duration: 0.8, ease: EASE }
-                    }
-                  />
+                  <motion.svg
+                    viewBox="0 0 48 48"
+                    className="absolute inset-0 h-full w-full"
+                    animate={unlocking ? { rotate: 90, scale: 1.06 } : { rotate: 0, scale: 1 }}
+                    transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeOpacity="0.25"
+                      strokeWidth="1"
+                    />
+                    <path
+                      d="M24 15a5 5 0 0 1 2.6 9.27L28.6 33h-9.2l2-8.73A5 5 0 0 1 24 15z"
+                      fill="currentColor"
+                      fillOpacity="0.9"
+                    />
+                  </motion.svg>
                 </span>
               </motion.button>
             </motion.div>
