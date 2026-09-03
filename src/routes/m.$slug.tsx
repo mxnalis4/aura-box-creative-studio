@@ -9,7 +9,7 @@ import { ScratchReveal } from "@/components/memory/ScratchReveal";
 
 import { MusicCapsule } from "@/components/memory/MusicCapsule";
 import { Ambient } from "@/components/memory/Ambient";
-import logoAsset from "@/assets/aura-logo.png.asset.json";
+import logoAsset from "@/assets/logo-aura-full.png.asset.json";
 
 
 export const Route = createFileRoute("/m/$slug")({

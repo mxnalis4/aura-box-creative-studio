@@ -74,38 +74,59 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
         className="pointer-events-auto w-full max-w-[22rem] cursor-grab overflow-hidden rounded-[1.4rem] border border-[color:var(--ink)]/10 bg-[color:var(--bone)]/92 shadow-[0_18px_50px_-28px_rgba(0,0,0,0.5)] backdrop-blur-md active:cursor-grabbing"
       >
         <div className="flex items-center gap-3 px-3 py-2.5">
-          {/* disco de vinil — gira enquanto toca */}
+          {/* disco de vinil com a foto como rótulo + agulha */}
           <button
             type="button"
             onClick={() => {
               setSpinning((s) => !s);
               if (!open) setOpen(true);
             }}
-            aria-label={spinning ? "Pausar o giro do disco" : "Tocar"}
-            className="relative h-11 w-11 shrink-0"
+            aria-label={spinning ? "Pausar" : "Tocar"}
+            className="relative h-16 w-16 shrink-0"
           >
-            <motion.img
-              src={vinylImg}
-              alt=""
+            <motion.div
               animate={{ rotate: spinning ? 360 : 0 }}
               transition={
                 spinning
-                  ? { duration: 9, repeat: Infinity, ease: "linear" }
+                  ? { duration: 3.4, repeat: Infinity, ease: "linear" }
                   : { duration: 0.6, ease: EASE }
               }
-              className="h-full w-full select-none object-contain"
-              draggable={false}
-            />
+              className="absolute inset-1 rounded-full shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)]"
+              style={{
+                background:
+                  "repeating-radial-gradient(circle at center, #1c1a19 0px, #1c1a19 2px, #2b2827 2px, #2b2827 4px)",
+              }}
+            >
+              <div className="absolute left-1/2 top-1/2 h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[color:var(--bone)]">
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt=""
+                    className="h-full w-full object-cover object-center"
+                    draggable={false}
+                  />
+                ) : (
+                  <img src={vinylImg} alt="" className="h-full w-full object-cover" draggable={false} />
+                )}
+              </div>
+              <span className="absolute left-1/2 top-1/2 h-[6%] w-[6%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--bone)]" />
+            </motion.div>
+
+            {/* agulha / braço */}
+            <motion.svg
+              viewBox="0 0 34 34"
+              className="pointer-events-none absolute -right-1 -top-1 h-[34px] w-[34px] text-[color:var(--ink)]"
+              style={{ transformOrigin: "88% 12%" }}
+              animate={{ rotate: spinning ? -4 : -32 }}
+              transition={{ duration: 0.5, ease: [0.4, 1.4, 0.6, 1] }}
+              aria-hidden
+            >
+              <circle cx="30" cy="4" r="3" fill="currentColor" />
+              <path d="M30 4 L14 24" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="13.4" cy="24.6" r="1.9" fill="currentColor" />
+            </motion.svg>
           </button>
 
-          {cover && (
-            <img
-              src={cover}
-              alt=""
-              className="h-9 w-9 shrink-0 rounded-[3px] object-cover"
-              draggable={false}
-            />
-          )}
 
           <div className="min-w-0 flex-1 text-left">
             <div className="truncate font-display text-[15px] leading-tight">{label}</div>
