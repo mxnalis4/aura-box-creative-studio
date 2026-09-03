@@ -1,6 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Stagger, RevealItem, Reveal } from "./Reveal";
+import logoWord from "@/assets/logo-aura-word.png.asset.json";
+import coupleImg from "@/assets/memory-couple.jpg.asset.json";
+import portraitImg from "@/assets/memory-portrait.jpg.asset.json";
+
 
 export function AuraMemories() {
   const navigate = useNavigate();
@@ -61,38 +65,106 @@ export function AuraMemories() {
           </RevealItem>
         </Stagger>
 
-        {/* Mockup celular */}
+        {/* Mockup celular — réplica da página Aura Memory */}
         <Reveal className="md:col-span-6 md:order-2 order-1 flex justify-center">
           <div className="relative">
             <div className="relative w-[280px] md:w-[320px] aspect-[9/19] bg-[color:var(--ink)] rounded-[3rem] p-3 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.35)]">
               <div className="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-[color:var(--ink)] rounded-b-2xl z-10" />
               <div className="relative w-full h-full bg-[color:var(--bone)] rounded-[2.3rem] overflow-hidden flex flex-col">
-                <div className="relative h-[45%] bg-gradient-to-br from-[color:var(--stone)]/30 via-[color:var(--bone)] to-[color:var(--stone)]/20">
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.05),transparent_70%)]" />
-                  <div className="absolute bottom-6 left-6 right-6">
-                    <div className="text-[9px] tracking-editorial uppercase text-[color:var(--stone)]">Para</div>
-                    <div className="font-display text-2xl text-[color:var(--ink)] mt-1">Maria</div>
+                {/* topo: logo + título + destinatário */}
+                <div className="pt-9 px-6 text-center">
+                  <img
+                    src={logoWord.url}
+                    alt="Aura Box"
+                    className="mx-auto h-auto w-14 opacity-90"
+                    loading="lazy"
+                  />
+                  <div className="mt-4 text-[7px] uppercase tracking-[0.4em] text-[color:var(--stone)]">
+                    — Aura Memory
+                  </div>
+                  <div className="mt-3 font-display text-[19px] leading-[1.1] text-[color:var(--ink)]">
+                    Todos os nossos<br />
+                    <span className="italic font-light">dias favoritos</span>
+                  </div>
+                  <div className="mt-2.5 text-[7px] uppercase tracking-[0.3em] text-[color:var(--stone)]">
+                    para Beatriz
+                  </div>
+                  <p className="mt-4 font-display italic text-[10px] leading-relaxed text-[color:var(--ink)]/80">
+                    "Se eu pudesse escolher de novo, escolheria você em todas as versões da minha vida."
+                  </p>
+                </div>
+
+                {/* carrossel de polaroids */}
+                <div className="mt-5 flex items-center justify-center gap-2 px-3">
+                  <div className="w-9 shrink-0 rotate-[-5deg] bg-white p-1 pb-3 shadow-md opacity-60 blur-[1px]">
+                    <img
+                      src={portraitImg.url}
+                      alt=""
+                      className="w-full aspect-[4/5] object-cover"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="w-[128px] shrink-0 rotate-[1.5deg] bg-white p-1.5 pb-5 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.4)]">
+                    <img
+                      src={coupleImg.url}
+                      alt="Casal em uma memória Aura"
+                      className="w-full aspect-[4/5] object-cover"
+                      loading="lazy"
+                      width={768}
+                      height={960}
+                    />
+                    <div className="mt-1.5 text-center font-display italic text-[7px] text-[color:var(--stone)]">
+                      nosso primeiro verão
+                    </div>
+                  </div>
+                  <div className="w-9 shrink-0 rotate-[6deg] bg-white p-1 pb-3 shadow-md opacity-60 blur-[1px]">
+                    <img
+                      src={coupleImg.url}
+                      alt=""
+                      className="w-full aspect-[4/5] object-cover"
+                      loading="lazy"
+                    />
                   </div>
                 </div>
-                <div className="flex-1 px-6 py-5 flex flex-col">
-                  <p className="font-display italic text-[13px] leading-relaxed text-[color:var(--ink)]">
-                    "Esta memória foi criada especialmente para você..."
-                  </p>
-                  <div className="mt-4 flex gap-1.5">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <div key={i} className="flex-1 aspect-square rounded-sm bg-[color:var(--stone)]/20" />
-                    ))}
-                  </div>
-                  <div className="mt-auto border border-[color:var(--ink)]/10 rounded-lg p-3 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded bg-[color:var(--ink)] flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-[6px] border-l-[color:var(--bone)] border-y-[4px] border-y-transparent ml-0.5" />
+                <div className="mt-3 text-center text-[7px] tracking-[0.3em] text-[color:var(--stone)]">
+                  02 / 05
+                </div>
+
+                {/* player de vinil */}
+                <div className="mt-auto px-3 pb-5">
+                  <div className="flex items-center gap-2 rounded-[1.1rem] border border-[color:var(--ink)]/10 bg-[color:var(--bone)]/90 px-2.5 py-2 shadow-[0_12px_30px_-20px_rgba(0,0,0,0.6)]">
+                    <div className="relative h-10 w-10 shrink-0">
+                      <div
+                        className="absolute inset-0.5 rounded-full animate-[spin_3.4s_linear_infinite]"
+                        style={{
+                          background:
+                            "repeating-radial-gradient(circle at center, #1c1a19 0px, #1c1a19 2px, #2b2827 2px, #2b2827 4px)",
+                        }}
+                      >
+                        <div className="absolute left-1/2 top-1/2 h-[42%] w-[42%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full">
+                          <img
+                            src={coupleImg.url}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 34 34" className="absolute -right-0.5 -top-0.5 h-6 w-6 text-[color:var(--ink)]" aria-hidden>
+                        <circle cx="30" cy="4" r="3" fill="currentColor" />
+                        <path d="M30 4 L14 24" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        <circle cx="13.4" cy="24.6" r="1.9" fill="currentColor" />
+                      </svg>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-[10px] font-medium text-[color:var(--ink)] truncate">Nossa música</div>
-                      <div className="h-0.5 bg-[color:var(--ink)]/10 mt-1.5 rounded-full overflow-hidden">
-                        <div className="h-full w-1/3 bg-[color:var(--ink)]" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-display text-[10px] leading-tight text-[color:var(--ink)]">
+                        Nossa música
+                      </div>
+                      <div className="truncate text-[6px] uppercase tracking-[0.28em] text-[color:var(--stone)]">
+                        trilha desta memory
                       </div>
                     </div>
+                    <span className="text-[9px] text-[color:var(--stone)]">−</span>
                   </div>
                 </div>
               </div>
@@ -110,6 +182,7 @@ export function AuraMemories() {
             </div>
           </div>
         </Reveal>
+
       </div>
     </section>
   );
