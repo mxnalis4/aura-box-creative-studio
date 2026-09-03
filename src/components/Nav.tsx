@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { AuraMark } from "./AuraMark";
+import logoWord from "@/assets/logo-aura-word.png.asset.json";
 
 export function Nav() {
   return (
