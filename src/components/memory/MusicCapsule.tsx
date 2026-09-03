@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { MusicInfo } from "@/lib/music-url";
-import vinylAsset from "@/assets/aura-vinyl.png.asset.json";
+import vinylImg from "@/assets/aura-vinyl-clean.png";
 
 type Props = {
   music: MusicInfo;
@@ -85,7 +85,7 @@ export function MusicCapsule({ music, title, artist, cover, autoStart }: Props) 
             className="relative h-11 w-11 shrink-0"
           >
             <motion.img
-              src={vinylAsset.url}
+              src={vinylImg}
               alt=""
               animate={{ rotate: spinning ? 360 : 0 }}
               transition={
