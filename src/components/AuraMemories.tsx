@@ -2,8 +2,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Stagger, RevealItem, Reveal } from "./Reveal";
 import logoWord from "@/assets/logo-aura-word.png.asset.json";
-import coupleImg from "@/assets/memory-couple.jpg.asset.json";
-import portraitImg from "@/assets/memory-portrait.jpg.asset.json";
+import coupleImg from "@/assets/mock-couple.jpg.asset.json";
+import portraitImg from "@/assets/mock-man.jpg.asset.json";
+import handsImg from "@/assets/mock-hands.jpg.asset.json";
 
 
 export function AuraMemories() {
