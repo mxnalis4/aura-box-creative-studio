@@ -1,4 +1,4 @@
-import { KeyIcon } from "./AuraMark";
+import chaveAura from "@/assets/chave-aura.png.asset.json";
 import { Stagger, RevealItem } from "./Reveal";
 
 export function CTA() {
@@ -6,7 +6,15 @@ export function CTA() {
     <section id="cta" className="bg-[color:var(--ink)] text-[color:var(--bone)] py-32 md:py-48 relative overflow-hidden">
       <Stagger className="mx-auto max-w-[1400px] px-6 md:px-12 text-center relative" stagger={0.14}>
         <RevealItem>
-          <KeyIcon className="w-10 h-20 mx-auto mb-10 opacity-80 animate-key" />
+          <img
+            src={chaveAura.url}
+            alt="Chave ornamentada Aura"
+            className="w-12 md:w-16 h-auto mx-auto mb-10 animate-key drop-shadow-[0_6px_20px_rgba(255,255,255,0.18)]"
+            width={465}
+            height={1319}
+            loading="lazy"
+            draggable={false}
+          />
         </RevealItem>
         <RevealItem as="h2" className="font-display text-6xl md:text-[10rem] leading-[0.85] text-balance">
           A chave está
