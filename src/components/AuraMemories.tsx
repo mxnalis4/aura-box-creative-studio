@@ -2,8 +2,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Stagger, RevealItem, Reveal } from "./Reveal";
 import logoWord from "@/assets/logo-aura-word.png.asset.json";
-import coupleImg from "@/assets/memory-couple.jpg.asset.json";
-import portraitImg from "@/assets/memory-portrait.jpg.asset.json";
+import coupleImg from "@/assets/mock-couple.jpg.asset.json";
+import portraitImg from "@/assets/mock-man.jpg.asset.json";
+import handsImg from "@/assets/mock-hands.jpg.asset.json";
 
 
 export function AuraMemories() {
@@ -119,7 +120,7 @@ export function AuraMemories() {
                   </div>
                   <div className="w-9 shrink-0 rotate-[6deg] bg-white p-1 pb-3 shadow-md opacity-60 blur-[1px]">
                     <img
-                      src={coupleImg.url}
+                      src={handsImg.url}
                       alt=""
                       className="w-full aspect-[4/5] object-cover"
                       loading="lazy"
@@ -129,6 +130,22 @@ export function AuraMemories() {
                 <div className="mt-3 text-center text-[7px] tracking-[0.3em] text-[color:var(--stone)]">
                   02 / 05
                 </div>
+
+                {/* raspadinha */}
+                <div className="mt-5 px-6 text-center">
+                  <div className="text-[7px] uppercase tracking-[0.35em] text-[color:var(--stone)]">
+                    Descobrir
+                  </div>
+                  <div className="mt-2 flex h-12 items-center justify-center bg-[color:var(--ink)]/10">
+                    <span className="text-[7px] uppercase tracking-[0.35em] text-[color:var(--stone)]">
+                      Raspe aqui
+                    </span>
+                  </div>
+                  <div className="mt-2 text-[6px] uppercase tracking-[0.3em] text-[color:var(--stone)]">
+                    Revelar mensagem
+                  </div>
+                </div>
+
 
                 {/* player de vinil */}
                 <div className="mt-auto px-3 pb-5">
