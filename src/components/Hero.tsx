@@ -1,6 +1,7 @@
 import heroBox from "@/assets/hero-box-new.jpg";
-import { KeyIcon } from "./AuraMark";
+import chaveAura from "@/assets/chave-aura.png.asset.json";
 import { Stagger, RevealItem, Reveal } from "./Reveal";
+
 
 export function Hero() {
   return (
@@ -35,9 +36,18 @@ export function Hero() {
         </Stagger>
 
         <Reveal className="md:col-span-5 relative" y={40} duration={1.1}>
-          <div className="absolute -top-10 -left-10 text-[color:var(--ink)]/80">
-            <KeyIcon className="w-8 h-16 animate-key" />
+          <div className="absolute -top-10 -left-10 z-10">
+            <img
+              src={chaveAura.url}
+              alt="Chave ornamentada Aura"
+              className="w-8 md:w-9 h-auto animate-key drop-shadow-[0_8px_16px_rgba(0,0,0,0.18)]"
+              width={465}
+              height={1319}
+              loading="lazy"
+              draggable={false}
+            />
           </div>
+
           <div className="relative aspect-[4/5] overflow-hidden">
             <img
               src={heroBox}
