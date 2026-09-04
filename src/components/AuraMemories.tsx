@@ -5,6 +5,7 @@ import logoWord from "@/assets/logo-aura-word.png.asset.json";
 import coupleImg from "@/assets/mock-couple.jpg.asset.json";
 import portraitImg from "@/assets/mock-man.jpg.asset.json";
 import handsImg from "@/assets/mock-hands.jpg.asset.json";
+import qrCodeMockup from "@/assets/qr-code-mockup.png.asset.json";
 
 
 export function AuraMemories() {
