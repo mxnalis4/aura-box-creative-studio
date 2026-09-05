@@ -188,11 +188,11 @@ export function AuraMemories() {
               </div>
             </div>
 
-            <div className="absolute -left-8 md:-left-16 top-1/3 w-20 h-20 md:w-24 md:h-24 rotate-[-8deg] flex items-center justify-center">
+            <div className="absolute -left-8 md:-left-16 top-1/3 p-3 md:p-4 bg-[color:var(--bone)] rounded-2xl shadow-[0_16px_40px_-12px_rgba(0,0,0,0.18)] flex items-center justify-center">
               <img
                 src={qrCodeMockup.url}
                 alt="QR Code da Aura Memory"
-                className="w-full h-full object-contain"
+                className="w-16 h-16 md:w-20 md:h-20 object-contain"
                 loading="lazy"
               />
             </div>
