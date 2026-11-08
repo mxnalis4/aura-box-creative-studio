@@ -42,7 +42,7 @@ export const Route = createFileRoute("/m/$slug")({
   },
   errorComponent: ({ error }) => (
     <div className="min-h-screen flex items-center justify-center px-6 text-center text-sm">
-      {error.message}
+      {error instanceof Error ? error.message : String(error)}
     </div>
   ),
   notFoundComponent: () => (

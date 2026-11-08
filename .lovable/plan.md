@@ -1,94 +1,123 @@
-# Plano — Painel Admin + Auto-Save
+# Aura Box — Diagnóstico e plano de expansão segura
 
-Dois blocos grandes. Quero confirmar antes de codar porque mexe em schema, rotas e fluxo.
+## Objetivo e limites
+Transformar o site existente em e-commerce com Asaas/Pix, frete real e administração integrada, preservando a identidade, as quatro boxes e a experiência Aura Memory. Esta entrega é a auditoria e a arquitetura para aprovação: não foram criadas tabelas, alteradas permissões, ativados pagamentos ou implementados os novos módulos.
 
----
+A aprovação deste plano autoriza começar pela **Fase 1**, não executar tudo de uma vez. Cada fase termina com validação antes da próxima.
 
-## Bloco 1 — Painel Admin `/admin`
+## 1. Diagnóstico do projeto existente
 
-**Estado atual:** já existe `/admin/memories` (lista + busca + PDF do kit). Vou expandi-lo, não recriar.
+### Disponível e reutilizável
+- Site editorial com header, manifesto, imagens, efeitos de descoberta, chave ornamentada, animações e tipografia Fraunces/Manrope.
+- Spicy, Peace, Gym e Zen estão definidas no site com fotos e textos; compra atualmente direcionada ao WhatsApp.
+- Lovable Cloud ativo. Consulta atual confirmou cinco tabelas: `profiles`, `user_roles`, `orders`, `aura_memories` e `memory_drafts`, todas com RLS.
+- Autenticação existente, área de cliente e separação entre páginas públicas e páginas que exigem login. Reutilizar contas e perfis, sem outro cadastro paralelo.
+- Aura Memory dinâmica por `/m/{slug}`: título, destinatário, mensagem, fotos, legendas, música, surpresa/raspadinha e mensagem final. Página pública sem login, com acesso pelo link/QR.
+- Criador com até cinco fotos, salvamento local e rascunho remoto; QR individual e kit PDF.
+- Administração parcial: visão geral de Memories, listagem, busca, edição limitada, ativação/desativação, exclusão e download de kit.
+- Arquivos de imagens da Memory em armazenamento privado, confirmado na configuração atual. A página pública recebe URLs assinadas de duração limitada.
 
-**O que muda no banco (migration):**
-- Adicionar em `aura_memories`:
-  - `status text not null default 'active'` (`active` | `disabled`)
-  - `view_count int not null default 0`
-- Função `increment_memory_view(slug)` (SECURITY DEFINER) chamada pela página pública `/m/$slug` para contar visualizações.
-- Policies: admin já cobre via `has_role`. Adicionar `UPDATE/DELETE` para admin (já existe). Página pública só lê se `status='active'`.
+### Ausente ou incompleto
+- Catálogo persistente de produtos, preços, estoque e embalagem; as quatro boxes ainda vêm do código.
+- Carrinho, checkout Asaas, cobrança Pix integrada ao pedido, confirmação financeira e tratamento de eventos.
+- Cotação de frete, contratação de etiquetas, rastreamento e regras administrativas de entrega.
+- Pedidos comerciais completos: valores, itens, endereço, frete, pagamento, separação de estados financeiros/operacionais e histórico.
+- Central de QR Codes permanentes, pré-impressão em lote e vínculo posterior.
+- Administração completa com menu lateral e indicadores comerciais reais.
+- Login administrativo por senha e recuperação conforme o briefing, proteção específica por papel em todas as telas administrativas e auditoria de ações.
+- Não foram encontrados testes de aplicação existentes.
 
-**Rotas novas / atualizadas:**
-- `/_authenticated/admin/index.tsx` — **Dashboard** com cards:
-  - Total de páginas criadas
-  - Total ativas / desativadas
-  - Total de visualizações (soma de `view_count`)
-  - Total de pedidos vinculados
-- `/_authenticated/admin/memories.tsx` (existente) — adicionar colunas Status + Visualizações e ações:
-  - Visualizar (já tem)
-  - **Editar** → `/_authenticated/admin/memories/$id/edit.tsx` (reaproveita o wizard em modo edição)
-  - **Desativar / Reativar** (toggle `status`)
-  - **Excluir** (confirm + delete)
-  - **Baixar QR** (já existe via PDF; adiciono download .png direto)
-- Busca já existe (nome, título, email). Adiciono busca por **ID/slug**.
-- Nav: link "Admin" no topo apenas para `has_role('admin')`.
+### Integrações encontradas
+Há código e dependências residuais de Stripe, mas não um fluxo comercial completo vinculado aos pedidos. Não há integração Asaas ou Melhor Envio na aplicação. A consulta de conexões disponíveis não encontrou conexões reutilizáveis. Não ativar Stripe/Paddle nem reutilizar credenciais externas: a escolha é Asaas.
 
-**Server fns novas em `src/lib/memories.functions.ts`:**
-- `getAdminDashboardStats`
-- `updateMemoryAdmin({ id, patch })`
-- `deleteMemoryAdmin({ id })`
-- `incrementMemoryView({ slug })` (pública, rate-limited por IP via simples upsert)
+## 2. Riscos identificados e prioridade
 
-**URL pública:** mantém `/m/$slug` (já implementado, mais curto que `/memory/slug`). Posso trocar para `/memory/$slug` se quiser — confirmar.
+**Corrigir antes de abrir vendas:**
+1. `orders.status` tem padrão `paid`; a política permite ao cliente inserir seu próprio pedido. Existe também função autenticada que cria pedido simulado já pago. Esses caminhos não comprovam pagamento e não podem alimentar faturamento ou liberar produção.
+2. A proteção atual do grupo administrativo exige login, mas não verifica papel no acesso à tela. As funções administrativas verificam papel no servidor; uniformizar as duas camadas, mantendo a verificação em cada operação.
+3. A verificação administrativa atual usa acesso privilegiado para consultar o papel. Ajustar para a consulta autenticada permitida pela RLS antes de carregar o acesso privilegiado.
+4. A validação da Memory verifica propriedade do pedido, mas não pagamento nem direito comercial à Memory. Políticas atuais também não garantem integralmente a relação proprietário–pedido–Memory.
+5. URLs de fotos são validadas como URLs, mas o servidor não restringe de forma suficiente sua origem e propriedade. Impedir que um usuário induza assinatura de arquivo de outra pessoa; validar pasta, bucket, host, tipo e tamanho.
 
----
+**Integridade e funcionamento:**
+- O contador de visualizações pode ser chamado publicamente sem limite efetivo; a função de banco também é executável anonimamente. Implementar deduplicação e limites persistentes, não depender só do navegador.
+- O QR é armazenado como caminho, enquanto algumas leituras esperam uma URL; revisar download, assinatura e reimpressão com registros reais.
+- A consulta administrativa de perfil usa uma relação que não corresponde ao destino da chave estrangeira encontrada. Verificar e corrigir a leitura de clientes sem expor dados a terceiros.
+- Rascunhos não têm vínculo de banco com o pedido; garantir que salvamentos referenciem pedido permitido.
+- Há permissões de tabela amplas inclusive para anônimos, embora RLS atualmente bloqueie as leituras privadas. Restringir privilégios ao necessário, sem assumir que privilégios amplos isoladamente provam vazamento.
+- Armazenamento não tem limites de tamanho/tipo configurados; definir limites e limpeza segura de arquivos órfãos.
+- Vínculos antigos com exclusão em cascata podem apagar Memories se um pedido for removido. Não excluir pedidos comerciais; usar cancelamento/arquivamento e preservar histórico.
+- Metadados de compartilhamento estão incompletos em algumas páginas; a página pública pode apresentar fotos pessoais em prévias sociais. Definir proteção de privacidade e política de prévia sem alterar o conteúdo personalizado.
 
-## Bloco 2 — Auto-Save do formulário
+**Limites da auditoria:** políticas, tabelas, vínculos, permissões efetivas e armazenamento foram consultados. Configurações hospedadas de login/recuperação, contas administrativas e o fluxo completo autenticado não foram validados. Nenhum pagamento, envio ou leitura de QR impresso foi executado. A home continuou abrindo sem erro após a atualização obrigatória de segurança.
 
-**Problema:** hoje só existe `memory-draft.ts` em `sessionStorage` para passar dados do form público pro wizard logado. Foto, etapa atual e progresso não persistem.
+## 3. Modelo de dados proposto — seção técnica
 
-**Solução em camadas:**
+Aproveitar as tabelas atuais, adicionando campos/tabelas sem apagar histórico. Estados novos começam em campos separados dos estados legados; nenhum registro antigo será convertido automaticamente em venda paga.
 
-### 2a. LocalStorage (instantâneo, offline)
-- Novo `src/lib/memory-autosave.ts`:
-  - Salva a cada keystroke (debounce 400ms): `recipientName`, `memoryTitle`, `message`, `spotifyUrl`, `step`, `photos[]` (apenas URLs já upadas — File não serializa).
-  - Chave por usuário: `aura-memory-draft-{userId}-{orderId}`.
-- Ao abrir `/memories/new`, se existir rascunho com idade < 30 dias, mostrar modal:
-  > "Encontramos um rascunho salvo da sua Aura Memory."
-  > [Continuar de onde parei] [Começar novamente]
+| Estrutura | Responsabilidade |
+|---|---|
+| `profiles`, `user_roles` | Contas existentes e papéis protegidos; administrador concedido por operação autorizada e auditada, nunca por metadados editáveis |
+| `products`, `product_images` | SKU único, categoria, textos, preços em centavos BRL, peso/dimensões, itens inclusos, publicação, disponibilidade, ordem e inclusão de Memory |
+| `inventory_movements`, `stock_reservations` | Entradas/saídas, estoque físico, reservas temporárias e liberação em falha/expiração; transações evitam venda acima do disponível |
+| `orders` ampliada, `order_items` | Número único, proprietário, valores, totais, endereço necessário, itens com preço/texto congelados na compra; estados financeiro e operacional separados |
+| `payments`, `payment_events` | Referências Asaas por ambiente, valor esperado, estado, expiração e eventos únicos para deduplicação/reprocessamento |
+| `shipping_quotes`, `shipments` | Cotação real, serviço, validade, volume, preço, prazo, etiqueta e rastreio |
+| `order_history`, `admin_audit_log` | Histórico de estados e ações administrativas, sem tokens ou dados sensíveis desnecessários |
+| `aura_memories`, `memory_drafts` | Preservar conteúdo e slug; acrescentar estado de ciclo de vida e direito comercial sem quebrar `active/disabled` legado |
+| `qr_codes`, `qr_link_history` | Token permanente exclusivo, disponibilidade, vínculo único, ativação e histórico de alterações |
+| `commerce_settings`, `content_settings` | Origem, preparação, retirada, promoções de frete e conteúdo comercial permitido |
 
-### 2b. Upload imediato das fotos
-- Hoje as fotos só são upadas no submit final. Mudança: assim que o usuário seleciona foto na etapa 4, faz upload pro bucket `aura-memories` em `{userId}/drafts/{orderId}/...` e guarda a URL no rascunho.
-- Indicador de progresso por foto.
-- Ao submeter, as URLs já existem — submit só cria registro em `aura_memories`.
-- Limpeza: fotos órfãs do draft removidas após 7 dias (cron simples ou no próximo login).
+Regras: GRANTs e RLS explícitos, isolamento por cliente, preço/estoque/pagamento protegidos, fotos privadas e restrição transacional de vínculo único do QR. Novos vínculos seguem as regras da plataforma; não remover chaves antigas.
 
-### 2c. Backup no Supabase (draft persistente entre devices)
-- Nova tabela `memory_drafts`:
-  - `user_id` (PK junto com `order_id`)
-  - `order_id`
-  - `data jsonb` (todos os campos do form + step)
-  - `updated_at`
-- Server fn `upsertMemoryDraft` chamada com debounce 5s.
-- Server fn `getMemoryDraft({ orderId })` consultada ao abrir o wizard. Se draft remoto > local → usa remoto.
-- Limpado automaticamente quando a memória é criada.
+## 4. Arquitetura das integrações — seção técnica
 
-### 2d. UX
-- Indicador discreto no topo: "Salvo agora" / "Salvando…" / "Offline — salvo localmente".
-- Funciona sem conexão (localStorage) e sincroniza ao voltar.
+### Asaas / Pix
+- Servidor valida usuário, recalcula preços/descontos/frete e cria pedido pendente com reserva de estoque e chave idempotente.
+- Criar cobrança Pix em testes; guardar cliente/cobrança/valor/ambiente e devolver somente instruções Pix e validade.
+- Webhook dedicado verifica o mecanismo oficial de autenticação do Asaas antes de escrever; confirmar documentação na implementação, sem assumir HMAC genérico.
+- Evento persistido por ID único; conferir cobrança, pedido, valor, método e ambiente. Navegador nunca confirma pagamento.
+- Reconciliar duplicação, eventos fora de ordem e falhas após criação externa antes de tentar novamente. Tratar vencimento, cancelamento, estorno e pagamento tardio.
+- Liberação inicial de produção apenas em recebimento verificado (`PAYMENT_RECEIVED`); `PAYMENT_CONFIRMED` não significa saldo disponível. Conflito de estoque em pagamento tardio exige análise administrativa.
+- Credenciais exclusivas deste projeto protegidas no servidor via configuração segura, nunca pelo chat. Ativação de cobranças reais exige autorização separada.
 
----
+### Frete
+Proposta: Melhor Envio, após confirmar operação/conta. Cotação real no servidor por CEP e embalagem; guardar e revalidar serviço, preço e validade antes de cobrar. OAuth/renovação protegidos no servidor. Separar cotação de contratação de etiqueta; contratar somente pedido elegível, sem duplicação. Retirada e promoções dependem de configuração válida. Unidades: centímetros, quilogramas e BRL.
 
-## Detalhes técnicos
+### Aura Memory e QR permanente
+Preservar `/m/{slug}` e QRs existentes. Novos códigos pré-impressos usam `/q/{token}`, resolvendo vínculo atual ou mostrando experiência pendente sem dados pessoais. Vínculo único garantido no banco; alterações autorizadas e auditadas. Arquivamento bloqueia exposição. PNG/SVG com margem e contraste próprios para impressão, testados em leitura real. URLs públicas sem login; edição restrita ao proprietário/admin. Não usar identificadores sequenciais como chave pública.
 
-- Migration única para: campos novos em `aura_memories`, tabela `memory_drafts` (com GRANTs + RLS), função `increment_memory_view`, função `has_role` admin já existe.
-- `/m/$slug` passa a respeitar `status='active'` (404 se desativada) e chama `incrementMemoryView` em mount (uma vez por sessão via sessionStorage).
-- Edição admin reaproveita componentes do wizard num modo `edit`.
+## 5. Fases de implementação
 
----
+### Fase 1 — Base segura e administração
+Corrigir pagamento simulado, permissões, propriedade e uploads. Reutilizar contas/perfis; adicionar login administrativo e-mail/senha e recuperação pública, preservando login de clientes. Primeiro administrador por autorização explícita, sem credenciais fixas. Expandir `/admin` com menu lateral e controle em cada operação. Validar admin, cliente, visitante e sessão expirada; nunca exibir indicadores fictícios.
 
-## Perguntas rápidas antes de codar
+### Fase 2 — Catálogo e estoque
+Integrar quatro boxes sem perder fotos/textos nem mudar layout. Cadastro, edição, duplicação com SKU novo, organização, publicação, disponibilidade, uploads e estoque. Preços e embalagens apenas com dados fornecidos. Atualizações públicas após salvamento autorizado.
 
-1. **URL pública:** manter `/m/{slug}` ou mudar para `/memory/{slug}` como no exemplo?
-2. **Desativar página:** quando admin desativa, mostrar 404 ou uma página tipo "esta memória está temporariamente indisponível"?
-3. **Limite de fotos no draft:** mantém 5 (limite atual) ou aumentar?
-4. **"Total de páginas visualizadas":** quer contagem total de views (somatório) ou contagem distinta de páginas que receberam ≥1 view?
+### Fase 3 — Memories e QR Codes (prioritária)
+Completar estados, prévias, direito comercial, vínculo autorizado e geração em lote PNG/SVG. Testar QR antigo, pendente, ativo, arquivado e concorrência de vínculos; preservar a experiência atual.
 
-Posso ir codando com defaults sensatos (`/m/{slug}`, 404 quando desativada, 5 fotos, somatório de views) se preferir não responder — só me confirma "pode ir" que eu mando ver.
+### Fase 4 — Pedidos e frete
+Itens/valores congelados, reserva, endereço, cotação e histórico. Meus Pedidos isolado por cliente; administração operacional e rejeição de frete inválido/expirado.
+
+### Fase 5 — Asaas em testes
+Pix, webhook autenticado, reconciliação, idempotência, expiração e estorno. Sucesso somente após confirmação real, com pedido, resumo e botões solicitados. Testar duplicações, valor divergente, webhook falso/repetido, pagamento tardio e falta de estoque.
+
+### Fase 6 — Operação e liberação
+Etiquetas/rastreio, clientes, pagamentos, conteúdo comercial e configurações. Validar desktop/mobile, isolamento entre dois clientes, impressão/scan de QR e regressões visuais. Cobranças reais somente após aprovação e validação da conta, preços, entrega e políticas.
+
+## 6. Informações necessárias, no momento de cada fase
+- Conta que receberá a primeira autorização administrativa, confirmada de forma segura.
+- Preços, SKUs, estoque inicial, pesos, dimensões e prazo de preparação das quatro boxes.
+- Conta Asaas de testes e credenciais pelo formulário seguro, nunca no chat; posteriormente conta apta a operar ao vivo.
+- CEP de origem, serviços/regiões de entrega, retirada e regras de promoção; confirmar uso de Melhor Envio.
+- Regras de cancelamento, estorno, reserva de estoque e vínculo de Memory por pedido/Box, incluindo compras com múltiplas boxes.
+- Política de privacidade/retenção e autorização de prévias sociais com fotos pessoais.
+
+## Referências consultadas
+- Asaas: https://docs.asaas.com/reference/create-new-payment
+- Eventos Asaas: https://docs.asaas.com/docs/payment-events
+- Webhooks Asaas: https://docs.asaas.com/docs/webhooks-and-events
+- Melhor Envio OAuth: https://docs.melhorenvio.com.br/docs/autenticacao
+- Fretes: https://docs.melhorenvio.com.br/docs/cotacao-de-fretes
