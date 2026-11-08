@@ -8,48 +8,38 @@ A aprovação deste plano autoriza começar pela **Fase 1**, não executar tudo 
 ## 1. Diagnóstico do projeto existente
 
 ### Disponível e reutilizável
-- Site editorial com header, manifesto, imagens, efeitos de descoberta, chave ornamentada, animações e tipografia Fraunces/Manrope.
-- Spicy, Peace, Gym e Zen estão definidas no site com fotos e textos; compra atualmente direcionada ao WhatsApp.
-- Lovable Cloud ativo. Consulta atual confirmou cinco tabelas: `profiles`, `user_roles`, `orders`, `aura_memories` e `memory_drafts`, todas com RLS.
-- Autenticação existente, área de cliente e separação entre páginas públicas e páginas que exigem login. Reutilizar contas e perfis, sem outro cadastro paralelo.
-- Aura Memory dinâmica por `/m/{slug}`: título, destinatário, mensagem, fotos, legendas, música, surpresa/raspadinha e mensagem final. Página pública sem login, com acesso pelo link/QR.
-- Criador com até cinco fotos, salvamento local e rascunho remoto; QR individual e kit PDF.
-- Administração parcial: visão geral de Memories, listagem, busca, edição limitada, ativação/desativação, exclusão e download de kit.
-- Arquivos de imagens da Memory em armazenamento privado, confirmado na configuração atual. A página pública recebe URLs assinadas de duração limitada.
+- Site editorial, header, manifesto, imagens, chave ornamentada, animações e Fraunces/Manrope. Spicy, Peace, Gym e Zen mantêm fotos/textos; compra hoje vai ao WhatsApp.
+- Lovable Cloud ativo: consulta atual confirmou `profiles`, `user_roles`, `orders`, `aura_memories` e `memory_drafts`, todas com RLS.
+- Contas, perfis e área de cliente existentes; reutilizar sem cadastro paralelo.
+- Memory dinâmica em `/m/{slug}`, pública sem login: título, destinatário, mensagem, fotos/legendas, música, raspadinha e final. Criador com cinco fotos, rascunhos local/remoto, QR individual e kit PDF.
+- Admin parcial com métricas de Memories, busca, edição limitada, ativação/desativação, exclusão e kit.
+- Armazenamento privado confirmado; página pública recebe URLs assinadas temporárias.
 
 ### Ausente ou incompleto
-- Catálogo persistente de produtos, preços, estoque e embalagem; as quatro boxes ainda vêm do código.
-- Carrinho, checkout Asaas, cobrança Pix integrada ao pedido, confirmação financeira e tratamento de eventos.
-- Cotação de frete, contratação de etiquetas, rastreamento e regras administrativas de entrega.
-- Pedidos comerciais completos: valores, itens, endereço, frete, pagamento, separação de estados financeiros/operacionais e histórico.
-- Central de QR Codes permanentes, pré-impressão em lote e vínculo posterior.
-- Administração completa com menu lateral e indicadores comerciais reais.
-- Login administrativo por senha e recuperação conforme o briefing, proteção específica por papel em todas as telas administrativas e auditoria de ações.
-- Não foram encontrados testes de aplicação existentes.
+Catálogo/preços/estoque persistentes; carrinho; Asaas/Pix; frete real e etiquetas; pedidos com valores/endereço/itens/histórico; estados financeiros e operacionais separados; banco de QR permanente com lote/vínculo posterior; administração completa; login administrativo por senha/recuperação. Não foram encontrados testes de aplicação.
 
-### Integrações encontradas
-Há código e dependências residuais de Stripe, mas não um fluxo comercial completo vinculado aos pedidos. Não há integração Asaas ou Melhor Envio na aplicação. A consulta de conexões disponíveis não encontrou conexões reutilizáveis. Não ativar Stripe/Paddle nem reutilizar credenciais externas: a escolha é Asaas.
+### Integrações
+Restam código e dependências de Stripe, sem fluxo comercial completo reconciliado com pedidos. Não há Asaas ou Melhor Envio implementados nem conexões reutilizáveis na consulta disponível. Não ativar outros provedores nem reutilizar credenciais externas: a escolha é Asaas.
 
-## 2. Riscos identificados e prioridade
+## 2. Riscos identificados
 
-**Corrigir antes de abrir vendas:**
-1. `orders.status` tem padrão `paid`; a política permite ao cliente inserir seu próprio pedido. Existe também função autenticada que cria pedido simulado já pago. Esses caminhos não comprovam pagamento e não podem alimentar faturamento ou liberar produção.
-2. A proteção atual do grupo administrativo exige login, mas não verifica papel no acesso à tela. As funções administrativas verificam papel no servidor; uniformizar as duas camadas, mantendo a verificação em cada operação.
-3. A verificação administrativa atual usa acesso privilegiado para consultar o papel. Ajustar para a consulta autenticada permitida pela RLS antes de carregar o acesso privilegiado.
-4. A validação da Memory verifica propriedade do pedido, mas não pagamento nem direito comercial à Memory. Políticas atuais também não garantem integralmente a relação proprietário–pedido–Memory.
-5. URLs de fotos são validadas como URLs, mas o servidor não restringe de forma suficiente sua origem e propriedade. Impedir que um usuário induza assinatura de arquivo de outra pessoa; validar pasta, bucket, host, tipo e tamanho.
+**Antes de abrir vendas:**
+1. Pedidos têm padrão `paid`, clientes podem inserir pedidos próprios e existe função autenticada de pedido simulado pago. Não há prova financeira: bloquear esses caminhos e não contar histórico legado como faturamento confirmado.
+2. Admin exige login na tela, mas falta guarda por papel. Operações verificam papel no servidor; uniformizar ambas as camadas e consultar papel como usuário autenticado antes de carregar acesso privilegiado.
+3. Criação de Memory verifica proprietário do pedido, mas não pagamento/direito comercial. Políticas precisam garantir relação proprietário–pedido–Memory.
+4. URLs de fotos não são suficientemente limitadas por origem/propriedade: impedir assinatura de arquivo alheio; validar pasta, host, tipo e tamanho.
 
-**Integridade e funcionamento:**
-- O contador de visualizações pode ser chamado publicamente sem limite efetivo; a função de banco também é executável anonimamente. Implementar deduplicação e limites persistentes, não depender só do navegador.
-- O QR é armazenado como caminho, enquanto algumas leituras esperam uma URL; revisar download, assinatura e reimpressão com registros reais.
-- A consulta administrativa de perfil usa uma relação que não corresponde ao destino da chave estrangeira encontrada. Verificar e corrigir a leitura de clientes sem expor dados a terceiros.
-- Rascunhos não têm vínculo de banco com o pedido; garantir que salvamentos referenciem pedido permitido.
-- Há permissões de tabela amplas inclusive para anônimos, embora RLS atualmente bloqueie as leituras privadas. Restringir privilégios ao necessário, sem assumir que privilégios amplos isoladamente provam vazamento.
-- Armazenamento não tem limites de tamanho/tipo configurados; definir limites e limpeza segura de arquivos órfãos.
-- Vínculos antigos com exclusão em cascata podem apagar Memories se um pedido for removido. Não excluir pedidos comerciais; usar cancelamento/arquivamento e preservar histórico.
-- Metadados de compartilhamento estão incompletos em algumas páginas; a página pública pode apresentar fotos pessoais em prévias sociais. Definir proteção de privacidade e política de prévia sem alterar o conteúdo personalizado.
+**Integridade e privacidade:**
+- Contador público sem limites/deduplicação efetivos; função de banco executável por anônimos.
+- QR salvo como caminho e algumas leituras esperam URL: validar assinatura/download com registros reais.
+- Consulta de perfil no admin usa relação divergente do destino da chave estrangeira: revisar sem exposição a terceiros.
+- Rascunhos não têm vínculo de banco com pedido; validar propriedade ao salvar.
+- Privilégios de tabela amplos para anônimos, apesar da RLS bloquear dados privados: restringir ao necessário. Isso isoladamente não prova vazamento.
+- Bucket sem limites configurados de tipo/tamanho; prever limpeza segura de órfãos.
+- Exclusões em cascata antigas podem apagar Memories; usar cancelamento/arquivamento de pedidos, sem exclusão destrutiva.
+- Metadados de páginas incompletos e fotos pessoais em prévias sociais: revisar política de compartilhamento/privacidade.
 
-**Limites da auditoria:** políticas, tabelas, vínculos, permissões efetivas e armazenamento foram consultados. Configurações hospedadas de login/recuperação, contas administrativas e o fluxo completo autenticado não foram validados. Nenhum pagamento, envio ou leitura de QR impresso foi executado. A home continuou abrindo sem erro após a atualização obrigatória de segurança.
+**Limites:** tabelas, vínculos, RLS, permissões efetivas e armazenamento foram consultados. Configurações hospedadas de login/recuperação, contas administrativas e fluxo autenticado não foram validados. Nenhum pagamento, envio ou QR impresso foi testado. Home abriu sem erros após atualização obrigatória de segurança.
 
 ## 3. Modelo de dados proposto — seção técnica
 
