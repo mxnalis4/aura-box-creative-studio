@@ -45,20 +45,18 @@ Restam código e dependências de Stripe, sem fluxo comercial completo reconcili
 
 Aproveitar as tabelas atuais, adicionando campos/tabelas sem apagar histórico. Estados novos começam em campos separados dos estados legados; nenhum registro antigo será convertido automaticamente em venda paga.
 
-| Estrutura | Responsabilidade |
-|---|---|
-| `profiles`, `user_roles` | Contas existentes e papéis protegidos; administrador concedido por operação autorizada e auditada, nunca por metadados editáveis |
-| `products`, `product_images` | SKU único, categoria, textos, preços em centavos BRL, peso/dimensões, itens inclusos, publicação, disponibilidade, ordem e inclusão de Memory |
-| `inventory_movements`, `stock_reservations` | Entradas/saídas, estoque físico, reservas temporárias e liberação em falha/expiração; transações evitam venda acima do disponível |
-| `orders` ampliada, `order_items` | Número único, proprietário, valores, totais, endereço necessário, itens com preço/texto congelados na compra; estados financeiro e operacional separados |
-| `payments`, `payment_events` | Referências Asaas por ambiente, valor esperado, estado, expiração e eventos únicos para deduplicação/reprocessamento |
-| `shipping_quotes`, `shipments` | Cotação real, serviço, validade, volume, preço, prazo, etiqueta e rastreio |
-| `order_history`, `admin_audit_log` | Histórico de estados e ações administrativas, sem tokens ou dados sensíveis desnecessários |
-| `aura_memories`, `memory_drafts` | Preservar conteúdo e slug; acrescentar estado de ciclo de vida e direito comercial sem quebrar `active/disabled` legado |
-| `qr_codes`, `qr_link_history` | Token permanente exclusivo, disponibilidade, vínculo único, ativação e histórico de alterações |
-| `commerce_settings`, `content_settings` | Origem, preparação, retirada, promoções de frete e conteúdo comercial permitido |
+- `profiles` e `user_roles`: contas e papéis atuais, concessões auditadas.
+- `products` e `product_images`: SKU único, categoria, textos, preços em centavos, estoque, embalagem, itens, publicação e ordem.
+- `inventory_movements` e `stock_reservations`: estoque físico e reservas temporárias transacionais.
+- `orders` ampliada e `order_items`: número único, proprietário, endereço, valores e itens congelados; estados financeiro/operacional separados.
+- `payments` e `payment_events`: referências Asaas, ambiente, valor, estado, eventos únicos e reprocessamento.
+- `shipping_quotes` e `shipments`: serviço, validade, custo, prazo, etiqueta e rastreio.
+- `order_history` e `admin_audit_log`: histórico sem tokens/dados desnecessários.
+- `aura_memories` e `memory_drafts`: preservar conteúdo/slug; adicionar ciclo de vida e direito comercial sem quebrar estados legados.
+- `qr_codes` e `qr_link_history`: token permanente, vínculo único, ativação e histórico.
+- Configurações comerciais/conteúdo: origem, preparação, retirada, promoções e conteúdo permitido.
 
-Regras: GRANTs e RLS explícitos, isolamento por cliente, preço/estoque/pagamento protegidos, fotos privadas e restrição transacional de vínculo único do QR. Novos vínculos seguem as regras da plataforma; não remover chaves antigas.
+GRANTs/RLS explícitos, isolamento por cliente, fotos privadas e alterações financeiras protegidas. Novos vínculos seguem regras da plataforma; não remover chaves antigas.
 
 ## 4. Arquitetura das integrações — seção técnica
 
