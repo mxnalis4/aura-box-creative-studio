@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as MemoriaCadastradaRouteImport } from './routes/memoria-cadastrada'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as MSlugRouteImport } from './routes/m.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
@@ -30,6 +32,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin-login',
+  path: '/admin-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuraMemoriesRoute = AuraMemoriesRouteImport.update({
   id: '/aura-memories',
   path: '/aura-memories',
@@ -43,6 +50,11 @@ const AuthRoute = AuthRouteImport.update({
 const MemoriaCadastradaRoute = MemoriaCadastradaRouteImport.update({
   id: '/memoria-cadastrada',
   path: '/memoria-cadastrada',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
@@ -81,9 +93,11 @@ const AuthenticatedMemoriesNewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
@@ -93,9 +107,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/m/$slug': typeof MSlugRoute
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
@@ -106,9 +122,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/m/$slug': typeof MSlugRoute
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
@@ -120,9 +138,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin-login'
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/reset-password'
     | '/admin'
     | '/m/$slug'
     | '/admin/memories'
@@ -132,9 +152,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin-login'
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/reset-password'
     | '/m/$slug'
     | '/admin/memories'
     | '/memories/new'
@@ -144,9 +166,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/admin-login'
     | '/aura-memories'
     | '/auth'
     | '/memoria-cadastrada'
+    | '/reset-password'
     | '/_authenticated/admin'
     | '/m/$slug'
     | '/_authenticated/admin/memories'
@@ -158,9 +182,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminLoginRoute: typeof AdminLoginRoute
   AuraMemoriesRoute: typeof AuraMemoriesRoute
   AuthRoute: typeof AuthRoute
   MemoriaCadastradaRoute: typeof MemoriaCadastradaRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   MSlugRoute: typeof MSlugRoute
 }
 
@@ -178,6 +204,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-login': {
+      id: '/admin-login'
+      path: '/admin-login'
+      fullPath: '/admin-login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aura-memories': {
@@ -199,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/memoria-cadastrada'
       fullPath: '/memoria-cadastrada'
       preLoaderRoute: typeof MemoriaCadastradaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -280,9 +320,11 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminLoginRoute: AdminLoginRoute,
   AuraMemoriesRoute: AuraMemoriesRoute,
   AuthRoute: AuthRoute,
   MemoriaCadastradaRoute: MemoriaCadastradaRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   MSlugRoute: MSlugRoute,
 }
 export const routeTree = rootRouteImport

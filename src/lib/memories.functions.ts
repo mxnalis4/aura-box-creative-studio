@@ -189,15 +189,13 @@ export const getMemoryBySlug = createServerFn({ method: "GET" })
 
   });
 
-async function assertAdmin(userId: string) {
+async function assertAdmin(
+  userId: string,
+  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null }> },
+) {
+  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (!isAdmin) throw new Error("Acesso negado.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: roleRow } = await supabaseAdmin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (!roleRow) throw new Error("Acesso negado.");
   return supabaseAdmin;
 }
 

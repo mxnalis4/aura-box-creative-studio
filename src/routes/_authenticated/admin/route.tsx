@@ -1,6 +1,14 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect, useLocation } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ context }) => {
+    const user = (context as { user?: { id: string } }).user;
+    const { data: isAdmin } = user
+      ? await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" })
+      : { data: false };
+    if (!isAdmin) throw redirect({ to: "/admin-login" });
+  },
   head: () => ({ meta: [{ title: "Admin — Aura Box" }] }),
   component: AdminLayout,
 });
