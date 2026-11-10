@@ -1,5 +1,7 @@
 # Roadmap
 
-- [x] Atualizar mockup de celular da seção Aura Memories (estrutura igual à página real + fotos IA)
-- [x] Trocar o ícone de chave pendurada no Hero pela chave ornamentada enviada (PNG transparente, alta resolução, mantendo animação de balanço)
-- [x] Auditar o e-commerce existente e preparar diagnóstico, arquitetura e fases para aprovação, sem implementar os módulos.
+- [x] Auditar o e-commerce e aprovar fases.
+- [x] Fase 1: admin principal (monalisa.henkell@sempreceub.com), catálogo de produtos e aba Produtos no painel.
+- [ ] Fase 2: loja lendo produtos do banco + carrinho/checkout Asaas (Pix e cartão) — aguarda chave de API do Asaas.
+- [ ] Fase 3: webhook Asaas + tela "Pagamento confirmado" — depende da Fase 2.
+- [ ] Fase 4: aba Pedidos no admin (6 etapas) + página Meus Pedidos.

@@ -202,7 +202,7 @@ async function assertAdmin(
 export const listAllMemoriesAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const supabaseAdmin = await assertAdmin(context.userId);
+    const supabaseAdmin = await assertAdmin(context.userId, context.supabase);
 
     const { data, error } = await supabaseAdmin
       .from("aura_memories")
@@ -224,7 +224,7 @@ export const listAllMemoriesAdmin = createServerFn({ method: "GET" })
 export const getAdminDashboardStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const supabaseAdmin = await assertAdmin(context.userId);
+    const supabaseAdmin = await assertAdmin(context.userId, context.supabase);
     const [{ data: memories }, { count: ordersCount }] = await Promise.all([
       supabaseAdmin.from("aura_memories").select("id, status, view_count, order_id"),
       supabaseAdmin.from("orders").select("id", { count: "exact", head: true }),
@@ -253,7 +253,7 @@ export const updateMemoryAdmin = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    const supabaseAdmin = await assertAdmin(context.userId);
+    const supabaseAdmin = await assertAdmin(context.userId, context.supabase);
     const { id, ...patch } = data;
     const { error } = await supabaseAdmin.from("aura_memories").update(patch).eq("id", id);
     if (error) throw new Error(error.message);
@@ -264,7 +264,7 @@ export const deleteMemoryAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
-    const supabaseAdmin = await assertAdmin(context.userId);
+    const supabaseAdmin = await assertAdmin(context.userId, context.supabase);
     const { error } = await supabaseAdmin.from("aura_memories").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };

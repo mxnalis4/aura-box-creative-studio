@@ -36,6 +36,7 @@ function AdminLayout() {
         </div>
         <nav className="mt-8 flex items-center gap-8 border-b border-[color:var(--ink)]/10 pb-3">
           {tab("/_authenticated/admin", "Dashboard")}
+          {tab("/_authenticated/admin/products", "Produtos")}
           {tab("/_authenticated/admin/memories", "Memórias")}
         </nav>
       </div>
