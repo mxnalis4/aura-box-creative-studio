@@ -6,6 +6,7 @@ import { Boxes } from "@/components/Boxes";
 import { Process } from "@/components/Process";
 import { AuraMemories } from "@/components/AuraMemories";
 import { CTA, Footer } from "@/components/CTA";
+import { catalogQuery } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,6 +25,9 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
     ],
   }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
+  errorComponent: ({ error }) => <div role="alert" className="p-10">{error instanceof Error ? error.message : "Erro ao carregar."}</div>,
+  notFoundComponent: () => <div className="p-10">Página não encontrada.</div>,
   component: Index,
 });
 

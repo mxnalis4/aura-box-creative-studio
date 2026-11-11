@@ -14,6 +14,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AuraMemoriesRouteImport } from './routes/aura-memories'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CarrinhoRouteImport } from './routes/carrinho'
+import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as MemoriaCadastradaRouteImport } from './routes/memoria-cadastrada'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
@@ -46,6 +48,16 @@ const AuraMemoriesRoute = AuraMemoriesRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CarrinhoRoute = CarrinhoRouteImport.update({
+  id: '/carrinho',
+  path: '/carrinho',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MemoriaCadastradaRoute = MemoriaCadastradaRouteImport.update({
@@ -103,6 +115,8 @@ export interface FileRoutesByFullPath {
   '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/checkout': typeof CheckoutRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -118,6 +132,8 @@ export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/checkout': typeof CheckoutRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/m/$slug': typeof MSlugRoute
@@ -134,6 +150,8 @@ export interface FileRoutesById {
   '/admin-login': typeof AdminLoginRoute
   '/aura-memories': typeof AuraMemoriesRoute
   '/auth': typeof AuthRoute
+  '/carrinho': typeof CarrinhoRoute
+  '/checkout': typeof CheckoutRoute
   '/memoria-cadastrada': typeof MemoriaCadastradaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -151,6 +169,8 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/aura-memories'
     | '/auth'
+    | '/carrinho'
+    | '/checkout'
     | '/memoria-cadastrada'
     | '/reset-password'
     | '/admin'
@@ -166,6 +186,8 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/aura-memories'
     | '/auth'
+    | '/carrinho'
+    | '/checkout'
     | '/memoria-cadastrada'
     | '/reset-password'
     | '/m/$slug'
@@ -181,6 +203,8 @@ export interface FileRouteTypes {
     | '/admin-login'
     | '/aura-memories'
     | '/auth'
+    | '/carrinho'
+    | '/checkout'
     | '/memoria-cadastrada'
     | '/reset-password'
     | '/_authenticated/admin'
@@ -198,6 +222,8 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AuraMemoriesRoute: typeof AuraMemoriesRoute
   AuthRoute: typeof AuthRoute
+  CarrinhoRoute: typeof CarrinhoRoute
+  CheckoutRoute: typeof CheckoutRoute
   MemoriaCadastradaRoute: typeof MemoriaCadastradaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   MSlugRoute: typeof MSlugRoute
@@ -238,6 +264,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/carrinho': {
+      id: '/carrinho'
+      path: '/carrinho'
+      fullPath: '/carrinho'
+      preLoaderRoute: typeof CarrinhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/memoria-cadastrada': {
@@ -345,6 +385,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AuraMemoriesRoute: AuraMemoriesRoute,
   AuthRoute: AuthRoute,
+  CarrinhoRoute: CarrinhoRoute,
+  CheckoutRoute: CheckoutRoute,
   MemoriaCadastradaRoute: MemoriaCadastradaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   MSlugRoute: MSlugRoute,

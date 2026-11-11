@@ -1,14 +1,23 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { BoxFeature } from "./BoxFeature";
 import { Stagger, RevealItem } from "./Reveal";
+import { catalogQuery } from "@/lib/catalog";
 import spicyAsset from "@/assets/vibe-spicy.png.asset.json";
-const spicy = spicyAsset.url;
 import peaceAsset from "@/assets/vibe-peace.png.asset.json";
-const peace = peaceAsset.url;
 import gymAsset from "@/assets/vibe-gym.png.asset.json";
-const gym = gymAsset.url;
 import zen from "@/assets/vibe-zen.jpg";
 
+// Apenas a identidade visual de cada vibe. Nome, preço, textos e fotos vêm do painel.
+const VIBES = [
+  { key: "spicy", vibeVar: "--spicy", textOnVibe: "var(--bone)", ritual: "Ritual da noite", image: spicyAsset.url },
+  { key: "peace", vibeVar: "--peace", textOnVibe: "var(--ink)", ritual: "Ritual da manhã", image: peaceAsset.url },
+  { key: "gym", vibeVar: "--gym", textOnVibe: "var(--bone)", ritual: "Ritual da disciplina", image: gymAsset.url },
+  { key: "zen", vibeVar: "--zen", textOnVibe: "var(--ink)", ritual: "Ritual do bem-estar", image: zen },
+];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
 export function Boxes() {
+  const { data: products } = useSuspenseQuery(catalogQuery);
   return (
     <div id="boxes">
       <Stagger className="bg-[color:var(--bone)] py-20 text-center" stagger={0.12}>
@@ -23,73 +32,36 @@ export function Boxes() {
         </RevealItem>
       </Stagger>
 
-      <BoxFeature
-        box={{
-          index: "I",
-          name: "Spicy Box",
-          italic: "Box",
-          traits: ["Intenso", "Romântico", "Sensorial"],
-          ritual: "Ritual da noite",
-          copy:
-            "Um toque de ousadia e paixão para acender os sentidos e transformar a rotina em um momento inesquecível a dois.",
-          image: spicy,
-          vibeVar: "--spicy",
-          textOnVibe: "var(--bone)",
-          align: "left",
-          boxSlug: "spicy",
-        }}
-      />
+      {products.length === 0 && (
+        <p className="pb-24 text-center text-sm text-[color:var(--stone)]">Novas boxes chegam em breve.</p>
+      )}
 
-      <BoxFeature
-        box={{
-          index: "II",
-          name: "Peace Box",
-          italic: "Box",
-          traits: ["Calma", "Conforto", "FÉ"],
-          ritual: "Ritual da manhã",
-          copy:
-            "O cheiro do café antes do mundo começar. Uma caixa para quem precisa lembrar que respirar fundo também é luxo.",
-          image: peace,
-          vibeVar: "--peace",
-          textOnVibe: "var(--ink)",
-          align: "right",
-          boxSlug: "peace",
-        }}
-      />
-
-      <BoxFeature
-        box={{
-          index: "III",
-          name: "Gym Box",
-          italic: "Box",
-          traits: ["Foco", "RECOVERY", "MOTIVAÇÃO"],
-          ritual: "Ritual da disciplina",
-          copy:
-            "Para quem não foge do foco: a dose exata de motivação e o alívio perfeito para o pós-treino.",
-          image: gym,
-          vibeVar: "--gym",
-          textOnVibe: "var(--bone)",
-          align: "left",
-          boxSlug: "gym",
-        }}
-      />
-
-      <BoxFeature
-        box={{
-          index: "IV",
-          name: "Zen Box",
-          italic: "Box",
-          traits: ["Autocuidado", "Leveza", "Bem-estar"],
-          ritual: "RITUAL DO BEM-ESTAR",
-          copy:
-            "A sutil arte de desacelerar. Um rito completo e sofisticado que combina autocuidado premium, elementos de proteção e a delicadeza da aromaterapia para acolher os sentidos em um estado de absoluta calmaria.",
-          image: zen,
-          vibeVar: "--zen",
-          textOnVibe: "var(--ink)",
-          align: "right",
-          boxSlug: "zen",
-        }}
-      />
+      {products.map((p, i) => {
+        const vibe = VIBES.find((v) => p.slug.includes(v.key) || (p.category ?? "").toLowerCase().includes(v.key)) ?? VIBES[i % VIBES.length];
+        const words = p.name.trim().split(/\s+/);
+        return (
+          <BoxFeature
+            key={p.id}
+            box={{
+              id: p.id,
+              index: ROMAN[i] ?? String(i + 1),
+              name: p.name,
+              first: words.length > 1 ? words.slice(0, -1).join(" ") : p.name,
+              italic: words.length > 1 ? words[words.length - 1] : "",
+              traits: (p.category ?? "").split(/[,·|]/).map((t) => t.trim()).filter(Boolean),
+              ritual: vibe.ritual,
+              copy: p.short_description || p.description || "",
+              image: p.main_image || vibe.image,
+              vibeVar: vibe.vibeVar,
+              textOnVibe: vibe.textOnVibe,
+              align: i % 2 === 0 ? "left" : "right",
+              priceCents: p.price_cents,
+              promoCents: p.promo_price_cents,
+              soldOut: p.status === "sold_out" || p.stock <= 0,
+            }}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -42,7 +43,9 @@ function ProductsPage() {
   const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState<ProductInput | null>(null);
 
+  const queryClient = useQueryClient();
   async function reload() {
+    queryClient.invalidateQueries({ queryKey: ["catalog"] });
     try { setRows(await fetchAll()); } catch (e) { setError(e instanceof Error ? e.message : "Erro"); }
   }
   useEffect(() => { reload(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
