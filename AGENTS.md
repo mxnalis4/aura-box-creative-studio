@@ -1,0 +1,2 @@
+- Storefront products come only from the `products` table via `catalogQuery` (src/lib/catalog.ts); never hardcode products — keeps home in sync with /admin/products.
+- Cart lives in localStorage (src/lib/cart.ts) and is re-resolved against the live catalog; payment is enabled only when the ASAAS_API_KEY secret exists.
