@@ -48,6 +48,8 @@ export const listProductsAdmin = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
+const imageUrl = z.string().max(1000).refine((v) => v.startsWith("/api/public/product-image/") || /^https:\/\//.test(v), "Imagem inválida.");
+
 const productInput = z.object({
   id: z.string().uuid().optional(),
   slug: z.string().min(1).max(80).regex(/^[a-z0-9-]+$/, "Use letras minúsculas, números e hífens."),
@@ -57,8 +59,8 @@ const productInput = z.object({
   price_cents: z.number().int().min(0),
   promo_price_cents: z.number().int().min(0).nullable(),
   category: z.string().max(80).nullable(),
-  main_image: z.string().url().max(1000).nullable(),
-  gallery: z.array(z.string().url().max(1000)).max(20),
+  main_image: imageUrl.nullable(),
+  gallery: z.array(imageUrl).max(20),
   stock: z.number().int().min(0),
   weight_grams: z.number().int().min(0),
   length_cm: z.number().min(0),
@@ -110,18 +112,10 @@ export const createProductUpload = createServerFn({ method: "POST" })
   .inputValidator((d: { filename: string }) => z.object({ filename: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data, context }) => {
     const admin = await adminClient(context.supabase, context.userId);
-    const { data: bucket } = await admin.storage.getBucket(BUCKET);
-    if (!bucket) {
-      await admin.storage.createBucket(BUCKET, {
-        public: true,
-        fileSizeLimit: 8 * 1024 * 1024,
-        allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
-      });
-    }
     const ext = (data.filename.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!["jpg", "jpeg", "png", "webp"].includes(ext)) throw new Error("Use fotos JPG, PNG ou WEBP.");
     const path = `${crypto.randomUUID()}.${ext}`;
     const { data: signed, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(path);
     if (error || !signed) throw new Error("Não foi possível preparar o envio da imagem.");
-    const { data: pub } = admin.storage.from(BUCKET).getPublicUrl(path);
-    return { path, token: signed.token, publicUrl: pub.publicUrl };
+    return { path, token: signed.token, publicUrl: `/api/public/product-image/${path}` };
   });

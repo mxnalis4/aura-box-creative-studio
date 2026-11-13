@@ -32,6 +32,16 @@ function emptyForm(order: number): ProductInput {
   };
 }
 
+function toInput(p: Product): ProductInput {
+  return {
+    id: p.id, slug: p.slug, name: p.name, short_description: p.short_description, description: p.description,
+    price_cents: p.price_cents, promo_price_cents: p.promo_price_cents, category: p.category, main_image: p.main_image,
+    gallery: Array.isArray(p.gallery) ? (p.gallery as string[]) : [], stock: p.stock, weight_grams: p.weight_grams,
+    length_cm: Number(p.length_cm), width_cm: Number(p.width_cm), height_cm: Number(p.height_cm),
+    status: p.status as ProductInput["status"], contents: p.contents, sort_order: p.sort_order,
+  };
+}
+
 function ProductsPage() {
   const fetchAll = useServerFn(listProductsAdmin);
   const save = useServerFn(saveProduct);
@@ -57,6 +67,12 @@ function ProductsPage() {
       (!q || p.name.toLowerCase().includes(q) || (p.category ?? "").toLowerCase().includes(q)));
   }, [rows, search, filter]);
 
+  const [notice, setNotice] = useState<string | null>(null);
+  async function run(fn: () => Promise<unknown>) {
+    setNotice(null);
+    try { await fn(); } catch (e) { setNotice(e instanceof Error ? e.message : "Não foi possível concluir."); }
+    reload();
+  }
   async function move(id: string, dir: -1 | 1) {
     if (!rows) return;
     const ids = rows.map((r) => r.id);
@@ -64,13 +80,12 @@ function ProductsPage() {
     if (j < 0 || j >= ids.length) return;
     [ids[i], ids[j]] = [ids[j], ids[i]];
     setRows(ids.map((x) => rows.find((r) => r.id === x)!));
-    await reorder({ data: { ids } });
+    await run(() => reorder({ data: { ids } }));
   }
 
   async function setStatus(p: Product, status: ProductInput["status"]) {
     const { created_at: _c, updated_at: _u, ...rest } = p;
-    await save({ data: { ...(rest as unknown as ProductInput), gallery: (p.gallery as string[]) ?? [], status } });
-    reload();
+    await run(() => save({ data: { ...toInput(rest as unknown as Product), status } }));
   }
 
   if (error) return <div className="px-6 py-16 mx-auto max-w-6xl text-sm">{error}</div>;
@@ -95,6 +110,7 @@ function ProductsPage() {
         </select>
       </div>
 
+      {notice && <p role="alert" className="mt-6 text-sm border border-[color:var(--ink)]/30 px-4 py-3">{notice}</p>}
       {!rows ? <p className="mt-10 text-sm">Carregando...</p> : (
         <ul className="mt-8 divide-y divide-[color:var(--ink)]/10 border-y border-[color:var(--ink)]/10">
           {filtered.map((p) => (
@@ -116,10 +132,10 @@ function ProductsPage() {
                 <button className={btn} onClick={() => setStatus(p, p.status === "active" ? "inactive" : "active")}>
                   {p.status === "active" ? "Desativar" : "Ativar"}
                 </button>
-                <button className={btn} onClick={() => setEditing({ ...(p as unknown as ProductInput), gallery: (p.gallery as string[]) ?? [] })}>Editar</button>
+                <button className={btn} onClick={() => setEditing(toInput(p))}>Editar</button>
                 <button className={btn} onClick={async () => {
                   if (!confirm(`Excluir "${p.name}"? Esta ação não pode ser desfeita.`)) return;
-                  await remove({ data: { id: p.id } }); reload();
+                  await run(() => remove({ data: { id: p.id } }));
                 }}>Excluir</button>
               </div>
             </li>
@@ -159,7 +175,7 @@ function ProductEditor({ initial, onClose, onSave }: { initial: ProductInput; on
     const t = await upload({ data: { filename: file.name } });
     const { error } = await supabase.storage.from("product-images").uploadToSignedUrl(t.path, t.token, file, { contentType: file.type });
     if (error) throw new Error("Falha ao enviar imagem.");
-    return supabase.storage.from("product-images").getPublicUrl(t.path).data.publicUrl;
+    return t.publicUrl;
   }
 
   async function submit(e: React.FormEvent) {
@@ -186,7 +202,7 @@ function ProductEditor({ initial, onClose, onSave }: { initial: ProductInput; on
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-[color:var(--ink)]/40 overflow-y-auto" onClick={onClose}>
+    <div data-lenis-prevent className="fixed inset-0 z-50 bg-[color:var(--ink)]/40 overflow-y-auto overscroll-contain" onClick={onClose}>
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="relative mx-auto my-10 max-w-3xl bg-[color:var(--bone)] p-6 md:p-10">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-4xl">{initial.id ? "Editar" : "Novo"} <span className="italic">produto</span></h2>
