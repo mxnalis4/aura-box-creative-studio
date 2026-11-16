@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: Json
+          entity: string
+          entity_id: string | null
+          id: string
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: Json
+          entity: string
+          entity_id?: string | null
+          id?: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json
+          entity?: string
+          entity_id?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
       aura_memories: {
         Row: {
           cover_photo: string | null
@@ -143,6 +173,7 @@ export type Database = {
         Row: {
           category: string | null
           contents: string | null
+          cost_cents: number
           created_at: string
           description: string | null
           gallery: Json
@@ -165,6 +196,7 @@ export type Database = {
         Insert: {
           category?: string | null
           contents?: string | null
+          cost_cents?: number
           created_at?: string
           description?: string | null
           gallery?: Json
@@ -187,6 +219,7 @@ export type Database = {
         Update: {
           category?: string | null
           contents?: string | null
+          cost_cents?: number
           created_at?: string
           description?: string | null
           gallery?: Json
@@ -229,6 +262,170 @@ export type Database = {
           full_name?: string | null
           id?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      shipping_options: {
+        Row: {
+          active: boolean
+          created_at: string
+          eta: string | null
+          id: string
+          kind: string
+          name: string
+          price_cents: number
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          eta?: string | null
+          id?: string
+          kind?: string
+          name: string
+          price_cents?: number
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          eta?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          price_cents?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      shop_order_items: {
+        Row: {
+          id: string
+          order_id: string
+          product_id: string | null
+          product_name: string
+          product_slug: string | null
+          quantity: number
+          total_cents: number
+          unit_cents: number
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          product_id?: string | null
+          product_name: string
+          product_slug?: string | null
+          quantity: number
+          total_cents: number
+          unit_cents: number
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          product_id?: string | null
+          product_name?: string
+          product_slug?: string | null
+          quantity?: number
+          total_cents?: number
+          unit_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "shop_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_orders: {
+        Row: {
+          address: Json | null
+          admin_notes: string | null
+          asaas_environment: string | null
+          asaas_payment_id: string | null
+          created_at: string
+          customer_cpf: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          discount_cents: number
+          gift_message: string | null
+          id: string
+          installments: number
+          number: string
+          paid_at: string | null
+          payment_method: string
+          payment_status: string
+          production_status: string
+          shipping_cents: number
+          shipping_kind: string
+          shipping_name: string
+          shipping_option_id: string | null
+          subtotal_cents: number
+          total_cents: number
+          tracking_code: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: Json | null
+          admin_notes?: string | null
+          asaas_environment?: string | null
+          asaas_payment_id?: string | null
+          created_at?: string
+          customer_cpf: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          discount_cents?: number
+          gift_message?: string | null
+          id?: string
+          installments?: number
+          number?: string
+          paid_at?: string | null
+          payment_method: string
+          payment_status?: string
+          production_status?: string
+          shipping_cents?: number
+          shipping_kind: string
+          shipping_name: string
+          shipping_option_id?: string | null
+          subtotal_cents: number
+          total_cents: number
+          tracking_code?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: Json | null
+          admin_notes?: string | null
+          asaas_environment?: string | null
+          asaas_payment_id?: string | null
+          created_at?: string
+          customer_cpf?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string
+          discount_cents?: number
+          gift_message?: string | null
+          id?: string
+          installments?: number
+          number?: string
+          paid_at?: string | null
+          payment_method?: string
+          payment_status?: string
+          production_status?: string
+          shipping_cents?: number
+          shipping_kind?: string
+          shipping_name?: string
+          shipping_option_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
+          tracking_code?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
