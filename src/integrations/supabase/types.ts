@@ -19,16 +19,17 @@ export type Database = {
           action: string
           admin_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity: string
           entity_id: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity: string
           entity_id?: string | null
           id?: string
@@ -37,7 +38,7 @@ export type Database = {
           action?: string
           admin_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity?: string
           entity_id?: string | null
           id?: string
@@ -49,14 +50,14 @@ export type Database = {
           cover_photo: string | null
           created_at: string
           final_message: string | null
-          gallery_photos: Json
+          gallery_photos: NonNullable<Json>
           id: string
           memory_title: string
           message: string
           music_artist: string | null
           music_title: string | null
           order_id: string
-          photo_captions: Json
+          photo_captions: NonNullable<Json>
           qr_code_url: string | null
           recipient_name: string
           slug: string
@@ -67,18 +68,19 @@ export type Database = {
           user_id: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           cover_photo?: string | null
           created_at?: string
           final_message?: string | null
-          gallery_photos?: Json
+          gallery_photos?: NonNullable<Json>
           id?: string
           memory_title: string
           message: string
           music_artist?: string | null
           music_title?: string | null
           order_id: string
-          photo_captions?: Json
+          photo_captions?: NonNullable<Json>
           qr_code_url?: string | null
           recipient_name: string
           slug: string
@@ -93,14 +95,14 @@ export type Database = {
           cover_photo?: string | null
           created_at?: string
           final_message?: string | null
-          gallery_photos?: Json
+          gallery_photos?: NonNullable<Json>
           id?: string
           memory_title?: string
           message?: string
           music_artist?: string | null
           music_title?: string | null
           order_id?: string
-          photo_captions?: Json
+          photo_captions?: NonNullable<Json>
           qr_code_url?: string | null
           recipient_name?: string
           slug?: string
@@ -124,21 +126,22 @@ export type Database = {
       memory_drafts: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           order_id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           order_id: string
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           order_id?: string
           updated_at?: string
           user_id?: string
@@ -153,6 +156,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           box_type: string
           created_at?: string
@@ -176,7 +180,7 @@ export type Database = {
           cost_cents: number
           created_at: string
           description: string | null
-          gallery: Json
+          gallery: NonNullable<Json>
           height_cm: number
           id: string
           length_cm: number
@@ -193,13 +197,14 @@ export type Database = {
           weight_grams: number
           width_cm: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           contents?: string | null
           cost_cents?: number
           created_at?: string
           description?: string | null
-          gallery?: Json
+          gallery?: NonNullable<Json>
           height_cm?: number
           id?: string
           length_cm?: number
@@ -222,7 +227,7 @@ export type Database = {
           cost_cents?: number
           created_at?: string
           description?: string | null
-          gallery?: Json
+          gallery?: NonNullable<Json>
           height_cm?: number
           id?: string
           length_cm?: number
@@ -249,6 +254,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -276,6 +282,7 @@ export type Database = {
           price_cents: number
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -309,6 +316,7 @@ export type Database = {
           total_cents: number
           unit_cents: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -369,6 +377,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: Json | null
           admin_notes?: string | null
@@ -436,6 +445,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
