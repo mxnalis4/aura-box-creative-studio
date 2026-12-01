@@ -25,6 +25,8 @@ import { Route as AuthenticatedAdminMemoriesRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin/products'
 import { Route as AuthenticatedMemoriesIndexRouteImport } from './routes/_authenticated/memories/index'
 import { Route as AuthenticatedMemoriesNewRouteImport } from './routes/_authenticated/memories/new'
+import { Route as AuthenticatedMeusPedidosIndexRouteImport } from './routes/_authenticated/meus-pedidos/index'
+import { Route as AuthenticatedMeusPedidosIdRouteImport } from './routes/_authenticated/meus-pedidos/$id'
 import { Route as ApiPublicProductImageSplatRouteImport } from './routes/api/public/product-image.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -110,6 +112,18 @@ const AuthenticatedMemoriesNewRoute =
     path: '/memories/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMeusPedidosIndexRoute =
+  AuthenticatedMeusPedidosIndexRouteImport.update({
+    id: '/meus-pedidos/',
+    path: '/meus-pedidos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMeusPedidosIdRoute =
+  AuthenticatedMeusPedidosIdRouteImport.update({
+    id: '/meus-pedidos/$id',
+    path: '/meus-pedidos/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicProductImageSplatRoute =
   ApiPublicProductImageSplatRouteImport.update({
     id: '/api/public/product-image/$',
@@ -131,8 +145,10 @@ export interface FileRoutesByFullPath {
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/meus-pedidos/$id': typeof AuthenticatedMeusPedidosIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/memories/': typeof AuthenticatedMemoriesIndexRoute
+  '/meus-pedidos/': typeof AuthenticatedMeusPedidosIndexRoute
   '/api/public/product-image/$': typeof ApiPublicProductImageSplatRoute
 }
 export interface FileRoutesByTo {
@@ -148,8 +164,10 @@ export interface FileRoutesByTo {
   '/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/meus-pedidos/$id': typeof AuthenticatedMeusPedidosIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/memories': typeof AuthenticatedMemoriesIndexRoute
+  '/meus-pedidos': typeof AuthenticatedMeusPedidosIndexRoute
   '/api/public/product-image/$': typeof ApiPublicProductImageSplatRoute
 }
 export interface FileRoutesById {
@@ -168,8 +186,10 @@ export interface FileRoutesById {
   '/_authenticated/admin/memories': typeof AuthenticatedAdminMemoriesRoute
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
   '/_authenticated/memories/new': typeof AuthenticatedMemoriesNewRoute
+  '/_authenticated/meus-pedidos/$id': typeof AuthenticatedMeusPedidosIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/memories/': typeof AuthenticatedMemoriesIndexRoute
+  '/_authenticated/meus-pedidos/': typeof AuthenticatedMeusPedidosIndexRoute
   '/api/public/product-image/$': typeof ApiPublicProductImageSplatRoute
 }
 export interface FileRouteTypes {
@@ -188,8 +208,10 @@ export interface FileRouteTypes {
     | '/admin/memories'
     | '/admin/products'
     | '/memories/new'
+    | '/meus-pedidos/$id'
     | '/admin/'
     | '/memories/'
+    | '/meus-pedidos/'
     | '/api/public/product-image/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -205,8 +227,10 @@ export interface FileRouteTypes {
     | '/admin/memories'
     | '/admin/products'
     | '/memories/new'
+    | '/meus-pedidos/$id'
     | '/admin'
     | '/memories'
+    | '/meus-pedidos'
     | '/api/public/product-image/$'
   id:
     | '__root__'
@@ -224,8 +248,10 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/memories'
     | '/_authenticated/admin/products'
     | '/_authenticated/memories/new'
+    | '/_authenticated/meus-pedidos/$id'
     | '/_authenticated/admin/'
     | '/_authenticated/memories/'
+    | '/_authenticated/meus-pedidos/'
     | '/api/public/product-image/$'
   fileRoutesById: FileRoutesById
 }
@@ -357,6 +383,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMemoriesNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/meus-pedidos/': {
+      id: '/_authenticated/meus-pedidos/'
+      path: '/meus-pedidos'
+      fullPath: '/meus-pedidos/'
+      preLoaderRoute: typeof AuthenticatedMeusPedidosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meus-pedidos/$id': {
+      id: '/_authenticated/meus-pedidos/$id'
+      path: '/meus-pedidos/$id'
+      fullPath: '/meus-pedidos/$id'
+      preLoaderRoute: typeof AuthenticatedMeusPedidosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/product-image/$': {
       id: '/api/public/product-image/$'
       path: '/api/public/product-image/$'
@@ -388,13 +428,17 @@ const AuthenticatedAdminRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedMemoriesNewRoute: typeof AuthenticatedMemoriesNewRoute
+  AuthenticatedMeusPedidosIdRoute: typeof AuthenticatedMeusPedidosIdRoute
   AuthenticatedMemoriesIndexRoute: typeof AuthenticatedMemoriesIndexRoute
+  AuthenticatedMeusPedidosIndexRoute: typeof AuthenticatedMeusPedidosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedMemoriesNewRoute: AuthenticatedMemoriesNewRoute,
+  AuthenticatedMeusPedidosIdRoute: AuthenticatedMeusPedidosIdRoute,
   AuthenticatedMemoriesIndexRoute: AuthenticatedMemoriesIndexRoute,
+  AuthenticatedMeusPedidosIndexRoute: AuthenticatedMeusPedidosIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
