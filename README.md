@@ -1,4 +1,4 @@
-# Aura Box — Unlock Your Essence
+# Aura Box — Unlock Your Essence 🗝️
 
 *Muito além de presentear: uma experiência que conecta pessoas, emoções e tecnologia.*
 
